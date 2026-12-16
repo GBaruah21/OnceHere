@@ -14,7 +14,8 @@ import {
   RefreshCw,
   Link,
   Sliders,
-  Palette
+  Palette,
+  PenLine
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { Archive, MediaItem } from '../../types';
@@ -47,6 +48,11 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number>(0);
   const [storyStyle, setStoryStyle] = useState<'midnight' | 'vintage' | 'aurora'>('midnight');
   const [customPhotoUrl, setCustomPhotoUrl] = useState<string | null>(null);
+  // The caption printed on the card and the caption you paste into Instagram are
+  // both the creator's words, so both start from a sensible default and stay
+  // editable.
+  const [cardCaption, setCardCaption] = useState<string>(archive.subtitle || 'Every laughter, inside joke, and memory etched in stone.');
+  const [captionDraft, setCaptionDraft] = useState<string | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -75,7 +81,8 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
   const uniquePhotos = Array.from(new Set(availablePhotos));
   const currentPhotoUrl = uniquePhotos[selectedPhotoIndex] || uniquePhotos[0];
 
-  const instagramCaption = `✨ ${archive.title} (${batchYearText})\n\n"${archive.subtitle || 'Every laughter, inside joke, and memory etched in stone.'}"\n\n🔗 View our full interactive timeline, photo vault & sign our memory wall:\n${shareUrl}\n\n${PLATFORM_CONFIG.attribution.shareCredit}\n\n#ClassOf${archive.endYear} #AlumniArchive #OnceHere #Yearbook #BatchOf${archive.endYear} #SchoolMemories #Farewell`;
+  const defaultCaption = `✨ ${archive.title} (${batchYearText})\n\n"${cardCaption}"\n\n🔗 Open the full archive — timeline, photos and the memory wall:\n${shareUrl}\n\n#ClassOf${archive.endYear} #Yearbook #BatchOf${archive.endYear} #SchoolMemories #Farewell`;
+  const instagramCaption = captionDraft ?? defaultCaption;
 
   // Draw card onto canvas with bulletproof layout & typography
   const renderCardCanvas = useCallback(() => {
@@ -223,13 +230,13 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
 
     ctx.font = 'bold 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     ctx.fillStyle = subTextColor;
-    ctx.fillText(`✨ ${archive.organizationName.toUpperCase()} · ${batchYearText}`, width / 2, orgPillY + 36);
+    ctx.fillText(`${archive.organizationName.toUpperCase()} · ${batchYearText}`, width / 2, orgPillY + 36);
 
     // 3. Title Heading
-    ctx.font = 'bold 52px "Playfair Display", Georgia, serif';
+    ctx.font = 'bold 62px "Playfair Display", Georgia, serif';
     ctx.fillStyle = mainTextColor;
-    const titleStartY = isStory ? 260 : 170;
-    const titleEndY = drawWrappedText(archive.title, width / 2, titleStartY, 900, 60, 2);
+    const titleStartY = isStory ? 262 : 168;
+    const titleEndY = drawWrappedText(archive.title, width / 2, titleStartY, 900, 74, 2);
 
     // 4. Photo Dimensions & Geometry
     const photoWidth = isStory ? 880 : 880;
@@ -240,31 +247,24 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
     // Helper to finish drawing text after image loads
     const drawFooterContent = () => {
       // Subtitle / Quote
-      const quoteStartY = isStory ? (photoY + photoHeight + 60) : 840;
-      ctx.font = 'italic 30px "Playfair Display", Georgia, serif';
+      const quoteStartY = isStory ? (photoY + photoHeight + 78) : 830;
+      ctx.font = 'italic 32px "Playfair Display", Georgia, serif';
       ctx.fillStyle = quoteColor;
-      const quote = `"${archive.subtitle || 'Every laughter, inside joke, and memory etched in stone.'}"`;
-      drawWrappedText(quote, width / 2, quoteStartY, 900, 44, 2);
+      const quote = `"${cardCaption.trim() || 'Every laughter, inside joke, and memory etched in stone.'}"`;
+      const quoteEndY = drawWrappedText(quote, width / 2, quoteStartY, 880, 46, 3);
 
-      // Small, readable creator credit. It stays visible without competing
-      // with the archive title, photograph, or call to action.
-      const drawCreatorCredit = (centerY: number) => {
-        const pillW = 500;
-        const pillH = 54;
-        ctx.fillStyle = isVintage ? 'rgba(255, 255, 255, 0.88)' : 'rgba(15, 23, 42, 0.82)';
-        drawRoundedRect(width / 2 - pillW / 2, centerY - pillH / 2, pillW, pillH, pillH / 2);
-        ctx.fill();
-        ctx.strokeStyle = isVintage ? 'rgba(120, 113, 108, 0.24)' : 'rgba(255, 255, 255, 0.2)';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.font = '600 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-        ctx.fillStyle = isVintage ? '#57534e' : '#f8fafc';
-        ctx.fillText(`OnceHere · ${PLATFORM_CONFIG.author.displayHandle}`, width / 2, centerY + 8);
-      };
+      // The archive's own address, small and quiet, so anyone who screenshots
+      // the story still knows where it lives. No creator handle, no branding.
+      if (isStory) {
+        ctx.font = '500 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillStyle = isVintage ? 'rgba(87, 83, 78, 0.75)' : 'rgba(226, 232, 240, 0.55)';
+        const address = (shareUrl || '').replace(/^https?:\/\//, '');
+        if (address) ctx.fillText(address, width / 2, quoteEndY + 56);
+      }
 
       // Bottom CTA Banner (Link in Bio / Link Sticker)
       if (isStory) {
-        const linkPillY = height - 200;
+        const linkPillY = height - 168;
         const linkPillW = 620;
         const linkPillH = 76;
 
@@ -284,11 +284,7 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
 
         ctx.font = 'bold 28px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
         ctx.fillStyle = '#ffffff';
-        ctx.fillText('🔗 TAP LINK TO EXPLORE ARCHIVE', width / 2, linkPillY + 48);
-
-        drawCreatorCredit(height - 70);
-      } else {
-        drawCreatorCredit(height - 60);
+        ctx.fillText('TAP THE LINK TO OPEN THE ARCHIVE', width / 2, linkPillY + 48);
       }
 
       setIsRenderingCanvas(false);
@@ -316,7 +312,7 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
       ctx.save();
       // Clip rounded corners for modern styles
       if (!isVintage) {
-        drawRoundedRect(photoX, photoY, photoWidth, photoHeight, 28);
+        drawRoundedRect(photoX, photoY, photoWidth, photoHeight, 36);
         ctx.clip();
       }
 
@@ -337,9 +333,9 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
 
       // Draw subtle border around photo in modern modes
       if (!isVintage) {
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
-        ctx.lineWidth = 3;
-        drawRoundedRect(photoX, photoY, photoWidth, photoHeight, 28);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+        ctx.lineWidth = 2;
+        drawRoundedRect(photoX, photoY, photoWidth, photoHeight, 36);
         ctx.stroke();
       }
 
@@ -360,7 +356,7 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
     };
 
     img.src = currentPhotoUrl;
-  }, [mode, storyStyle, currentPhotoUrl, archive, batchYearText]);
+  }, [mode, storyStyle, currentPhotoUrl, archive, batchYearText, cardCaption]);
 
   useEffect(() => {
     if (isOpen) {
@@ -689,6 +685,22 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
                 </div>
               </div>
 
+              {/* 2b. Words on the card */}
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-neutral-300 uppercase tracking-wider flex items-center gap-1.5">
+                  <PenLine className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Words on the card</span>
+                </label>
+                <textarea
+                  value={cardCaption}
+                  onChange={(event) => setCardCaption(event.target.value.slice(0, 140))}
+                  rows={2}
+                  placeholder="One line that belongs to your batch..."
+                  className="w-full px-3 py-2 rounded-xl bg-neutral-950 border border-white/10 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-amber-400/50 resize-none"
+                />
+                <p className="text-[10px] text-neutral-600">{cardCaption.length}/140 · shown under the photo on the card</p>
+              </div>
+
               {/* 3. Pre-Formatted Instagram Caption & Bio */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
@@ -716,45 +728,21 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
                   </div>
                 </div>
 
-                <div className="p-3 rounded-2xl bg-neutral-950 border border-white/10 text-xs font-mono text-neutral-300 max-h-24 overflow-y-auto leading-relaxed select-all">
-                  {instagramCaption}
-                </div>
-                <div className="rounded-2xl border border-pink-500/20 bg-gradient-to-r from-pink-500/10 via-purple-500/10 to-amber-500/10 p-3 space-y-2.5">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-pink-300">
-                    <Instagram className="w-3.5 h-3.5" />
-                    <span>A small creator note</span>
-                  </div>
-                  <p className="text-[11px] sm:text-xs text-neutral-300 leading-relaxed">
-                    {PLATFORM_CONFIG.attribution.shareRequest.split(PLATFORM_CONFIG.author.displayHandle)[0]}
-                    <a
-                      href={PLATFORM_CONFIG.author.instagram}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-semibold text-amber-300 underline decoration-amber-300/50 underline-offset-2 transition-colors hover:text-amber-200"
-                    >
-                      {PLATFORM_CONFIG.author.displayHandle}
-                    </a>
-                    {PLATFORM_CONFIG.attribution.shareRequest.split(PLATFORM_CONFIG.author.displayHandle)[1]}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={handleCopyHandle}
-                      className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-[11px] font-semibold text-white inline-flex items-center gap-1.5"
-                    >
-                      {copiedHandle ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-                      {copiedHandle ? 'Tag copied' : `Copy ${PLATFORM_CONFIG.author.displayHandle}`}
-                    </button>
-                    <a
-                      href={PLATFORM_CONFIG.author.instagram}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-3 py-1.5 rounded-lg bg-pink-500/15 hover:bg-pink-500/25 text-[11px] font-semibold text-pink-300 inline-flex items-center gap-1.5"
-                    >
-                      <Instagram className="w-3 h-3" />Follow or send a note
-                    </a>
-                  </div>
-                </div>
+                <textarea
+                  value={instagramCaption}
+                  onChange={(event) => setCaptionDraft(event.target.value)}
+                  rows={6}
+                  className="w-full p-3 rounded-2xl bg-neutral-950 border border-white/10 text-xs font-mono text-neutral-300 leading-relaxed focus:outline-none focus:border-pink-400/40 resize-y"
+                />
+                {captionDraft !== null && (
+                  <button
+                    type="button"
+                    onClick={() => setCaptionDraft(null)}
+                    className="text-[10px] text-neutral-500 hover:text-neutral-300 underline underline-offset-2 cursor-pointer"
+                  >
+                    Reset to the suggested caption
+                  </button>
+                )}
                 <p className="text-[10px] text-neutral-600 leading-relaxed">
                   Instagram controls the final editor. Add its Mention sticker to guarantee a tag notification.
                 </p>
