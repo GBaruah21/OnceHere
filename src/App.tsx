@@ -7,6 +7,7 @@ import { UseCasesSection } from './components/landing/UseCasesSection';
 import { ThemesSection } from './components/landing/ThemesSection';
 import { FeaturesSection } from './components/landing/FeaturesSection';
 import { HowItWorksSection } from './components/landing/HowItWorksSection';
+import { LimitsSection } from './components/landing/LimitsSection';
 import { ExploreArchivesSection } from './components/landing/ExploreArchivesSection';
 import { LandingTextureOverlay } from './components/common/LandingTextureOverlay';
 import { AttributionFooter } from './components/AttributionFooter';
@@ -493,6 +494,7 @@ export default function App() {
 
         {/* Features & Architecture Grid */}
         <FeaturesSection />
+        <LimitsSection />
 
         {/* How It Works (3 clear steps with draft workflow highlight) */}
         <HowItWorksSection onCreateClick={() => setIsCreateModalOpen(true)} />
