@@ -1274,7 +1274,10 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
         acceptSavedWallNote(recovered, imageUrl);
         return;
       }
-      setNewNoteError(error instanceof Error ? error.message : 'Could not pin this Memory Note. Please retry.');
+      const reason = error instanceof TypeError
+        ? 'Could not reach the server. Your note is still here - try posting it again.'
+        : (error instanceof Error && error.message ? error.message : 'Could not pin this Memory Note. Please retry.');
+      setNewNoteError(reason);
     } finally {
       setIsPostingWallNote(false);
     }
@@ -3363,6 +3366,14 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                 </span>
               </div>
 
+              {/* The failure sits right under the box they typed in, so the text
+                  and the reason it did not post are seen together. */}
+              {newNoteError && (
+                <div role="alert" className="mt-2 rounded-xl border border-rose-400/30 bg-rose-500/10 px-3 py-2 text-[11px] text-rose-300">
+                  {newNoteError}
+                </div>
+              )}
+
               {/* Optional Memory Note photo or video, each with its own allowance. */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-3">
@@ -3399,12 +3410,6 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                 )}
                 <p className="text-[10px] opacity-60">Photos up to 10 MB, videos up to 20 MB. Wall videos also count toward the archive video limit.</p>
               </div>
-
-              {newNoteError && (
-                <div role="alert" className="rounded-xl border border-rose-400/30 bg-rose-500/10 px-3 py-2 text-[11px] text-rose-300">
-                  {newNoteError}
-                </div>
-              )}
 
               <button
                 type="submit"
