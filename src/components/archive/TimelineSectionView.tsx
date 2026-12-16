@@ -28,17 +28,19 @@ interface TimelineSectionViewProps {
   archive: Archive;
 }
 
+const isVideoSource = (src: string) => /^data:video\//i.test(src) || /\.(mp4|webm|mov)(?:[?#]|$)/i.test(src);
+
 // Older Journey videos have no stored poster. The backfill wrote one next to
 // the original, so derive that address instead of showing an empty card.
+// Only videos ever have a poster: a photo that asked for one 404'd and the
+// card fell back to "Image could not load".
 const derivedPosterUrl = (mediaUrl: string | undefined, archiveId: string | undefined): string | undefined => {
-  if (!mediaUrl || !archiveId) return undefined;
+  if (!mediaUrl || !archiveId || !isVideoSource(mediaUrl)) return undefined;
   const match = mediaUrl.match(/\/media\/([a-zA-Z0-9._-]+)\/([a-zA-Z0-9._-]+)$/) || mediaUrl.match(/\/media-object\/([a-zA-Z0-9._-]+)$/);
   if (!match) return undefined;
   const fileName = match[2] || match[1];
   return `/api/archives/${encodeURIComponent(archiveId)}/media-object/${encodeURIComponent(fileName)}.poster.webp`;
 };
-
-const isVideoSource = (src: string) => /^data:video\//i.test(src) || /\.(mp4|webm|mov)(?:[?#]|$)/i.test(src);
 // Media inside a milestone. Photos use the medium preview, and a video shows its
 // poster frame until someone presses play, so browsing a Journey never pulls
 // video bytes.
@@ -72,7 +74,8 @@ const TimelineMedia = ({ src, previewUrl, alt, containerClassName, className }: 
       </div>
     );
   }
-  return <LazyImage src={previewUrl || src} alt={alt} containerClassName={containerClassName} className={className} />;
+  // A missing preview must never leave a dead card: fall back to the original.
+  return <LazyImage src={previewUrl || src} fallbackSrc={src} alt={alt} containerClassName={containerClassName} className={className} />;
 };
 
 const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'];
