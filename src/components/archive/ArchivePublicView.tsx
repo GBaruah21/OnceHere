@@ -106,10 +106,33 @@ const VideoTilePoster: React.FC<{ poster?: string; alt: string; hiSrc?: string }
   );
 };
 
-function derivedPreviewUrl(url: string | undefined, kind: 'preview' | 'poster'): string | undefined {
+function derivedPreviewUrl(
+  item: { storageKey?: string; url?: string; thumbnailStorageKey?: string },
+  kind: 'preview' | 'poster'
+): string | undefined {
+  // The stored key is the reliable source: public payloads rewrite media URLs
+  // to the CDN host, so the URL shape alone cannot be trusted.
+  const key = item.storageKey || item.thumbnailStorageKey;
+  if (key) {
+    const parts = key.split('/');
+    const fileName = parts.pop();
+    const archiveId = parts.pop();
+    if (fileName && archiveId) {
+      return `/api/archives/${encodeURIComponent(archiveId)}/media-object/${encodeURIComponent(fileName)}.${kind}.webp`;
+    }
+  }
+  const url = item.url;
   if (!url) return undefined;
-  const match = url.match(/^(.*\/media-object\/[a-zA-Z0-9._-]+)$/);
-  return match ? `${match[1]}.${kind}.webp` : undefined;
+  const direct = url.match(/^(.*\/media-object\/[a-zA-Z0-9._-]+)$/);
+  if (direct) return `${direct[1]}.${kind}.webp`;
+  const cdn = url.match(/^(.*\/media\/[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+)$/);
+  if (cdn) {
+    const segments = cdn[1].split('/');
+    const fileName = segments.pop() as string;
+    const archiveId = segments.pop() as string;
+    return `/api/archives/${encodeURIComponent(archiveId)}/media-object/${encodeURIComponent(fileName)}.${kind}.webp`;
+  }
+  return undefined;
 }
 
 const MEMORY_NOTE_IMAGE_LIMIT = PLATFORM_CONFIG.limits.maxWallImageAttachments;
@@ -2159,8 +2182,8 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                         const tileLarge = item.previewUrl && item.previewUrl !== item.url
                           ? item.previewUrl
                           : (item.type === 'video'
-                            ? derivedPreviewUrl(item.url, 'poster')
-                            : derivedPreviewUrl(item.url, 'preview'));
+                            ? derivedPreviewUrl(item, 'poster')
+                            : derivedPreviewUrl(item, 'preview'));
                         const tileImage = tileThumb || tileLarge || (item.type === 'image' ? item.url : undefined);
                         const tileAlt = publicMediaCaption(item.caption) || (item.type === 'video' ? 'Video preview' : 'Memory snapshot');
                         if (item.type === 'video') {
