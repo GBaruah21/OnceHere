@@ -1450,6 +1450,12 @@ apiRouter.delete('/archives/:id/members/:memberId', (req: Request, res: Response
 apiRouter.get('/archives/:id/members/:memberId/messages', (req: Request, res: Response) => {
   const { id, memberId } = req.params;
   const messages = db.getMemberMessages(id, memberId).filter(message => message.visibility === 'public' && !message.isHidden);
+  // Public notes are the same for every visitor, so let the CDN and the browser
+  // hold them briefly. Opening a second profile, or the same one again, is then
+  // instant instead of another round trip to the origin.
+  const archive = db.findById(id);
+  const isPublic = archive?.visibility === 'public' && archive?.deploymentStatus === 'deployed';
+  res.setHeader('Cache-Control', isPublic ? 'public, max-age=30, stale-while-revalidate=120' : 'private, no-store');
   return res.json({ messages });
 });
 

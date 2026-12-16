@@ -580,6 +580,12 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
     let cancelled = false;
     setIsLoadingMemberNotes(true);
     setMemberNoteText('');
+    // A slow or stalled request must never leave the block saying "loading":
+    // after four seconds it falls back to the empty state and fills in if the
+    // notes do arrive.
+    const settleTimer = setTimeout(() => {
+      if (!cancelled) setIsLoadingMemberNotes(false);
+    }, 4000);
     fetch(`/api/archives/${archive.id}/members/${selectedMember.id}/messages`)
       .then((response) => response.ok ? response.json() : { messages: [] })
       .then((data) => {
@@ -589,11 +595,12 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
         if (!cancelled) setMemberMessages([]);
       })
       .finally(() => {
+        clearTimeout(settleTimer);
         if (!cancelled) setIsLoadingMemberNotes(false);
       });
 
-    return () => { cancelled = true; };
-  }, [archive.id, selectedMember]);
+    return () => { cancelled = true; clearTimeout(settleTimer); };
+  }, [archive.id, selectedMember?.id]);
 
   const handlePostMemberNote = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -3114,7 +3121,10 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                   </div>
 
                   {isLoadingMemberNotes ? (
-                    <div className="text-[11px] opacity-60 py-2">Loading notes…</div>
+                    <div className="space-y-2" aria-busy="true" aria-label="Loading notes">
+                      <div className="h-9 rounded-xl bg-white/5 animate-pulse" />
+                      <div className="h-9 rounded-xl bg-white/5 animate-pulse" />
+                    </div>
                   ) : memberMessages.length > 0 ? (
                     <div className="space-y-2 max-h-36 overflow-y-auto pr-1">
                       {memberMessages.slice(-3).map((message) => (
