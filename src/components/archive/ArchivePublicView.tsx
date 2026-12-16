@@ -95,14 +95,24 @@ const VideoTilePoster: React.FC<{ poster?: string; alt: string; hiSrc?: string }
     );
   }
   return (
-    <LazyImage
-      src={poster}
-      hiSrc={hiSrc}
-      alt={alt}
-      containerClassName="w-full h-full"
-      className="w-full h-full object-cover group-hover:scale-115 group-active:scale-125 transition-transform duration-700 ease-out"
-      onError={() => setFailed(true)}
-    />
+    <div className="relative w-full h-full">
+      <LazyImage
+        src={poster}
+        hiSrc={hiSrc}
+        alt={alt}
+        containerClassName="w-full h-full"
+        className="w-full h-full object-cover group-hover:scale-115 group-active:scale-125 transition-transform duration-700 ease-out"
+        onError={() => setFailed(true)}
+      />
+      {/* The play sign sits on top of the poster so a visitor can always tell
+          this tile is a video, even when the frame itself is busy or bright. */}
+      <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/55 ring-1 ring-white/45 shadow-lg backdrop-blur-[2px]">
+          <Play className="h-5 w-5 translate-x-[1px] fill-current text-white" aria-hidden="true" />
+        </span>
+      </span>
+      <span className="sr-only">Video</span>
+    </div>
   );
 };
 
