@@ -47,6 +47,9 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
   const [isRenderingCanvas, setIsRenderingCanvas] = useState(false);
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number>(0);
   const [storyStyle, setStoryStyle] = useState<'midnight' | 'vintage' | 'aurora'>('midnight');
+  // Three genuinely different card designs, not colour variants. 'classic' is
+  // today's card and stays the default until one of these is chosen.
+  const [cardLayout, setCardLayout] = useState<'classic' | 'bleed' | 'editorial' | 'gallery'>('classic');
   const [customPhotoUrl, setCustomPhotoUrl] = useState<string | null>(null);
   // The caption printed on the card and the caption you paste into Instagram are
   // both the creator's words, so both start from a sensible default and stay
@@ -149,6 +152,179 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
       ctx.fillText(line.trim(), x, curY);
       return curY;
     };
+
+    // ---- Alternative card designs -------------------------------------------
+    // All three are 1080x1920, follow the archive theme, keep every word inside
+    // the safe area (nothing above 250px or below 1600px), and carry no button.
+    const drawLayoutCard = (layout: 'bleed' | 'editorial' | 'gallery') => {
+      const canvas = canvasRef.current;
+      const context = canvas?.getContext('2d');
+      if (!canvas || !context) return;
+      const w = 1080;
+      const h = 1920;
+      canvas.width = w;
+      canvas.height = h;
+      const vintage = storyStyle === 'vintage';
+      const ink = vintage ? '#1c1917' : '#ffffff';
+      const quietInk = vintage ? 'rgba(68, 64, 60, 0.72)' : 'rgba(226, 232, 240, 0.62)';
+      const accentInk = vintage ? '#b45309' : '#f5b13d';
+      const caption = (cardCaption.trim() || 'Every laughter, inside joke, and memory etched in stone.');
+      const address = (shareUrl || '').replace(/^https?:\/\//, '');
+      const margin = 96;
+
+      if (vintage) {
+        context.fillStyle = '#f8f4eb';
+        context.fillRect(0, 0, w, h);
+      } else {
+        const bg = context.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, '#0a0c14');
+        bg.addColorStop(0.55, '#141824');
+        bg.addColorStop(1, '#080a10');
+        context.fillStyle = bg;
+        context.fillRect(0, 0, w, h);
+      }
+
+      const wrapLines = (text: string, maxWidth: number, maxLines: number, font: string) => {
+        context.font = font;
+        const words = text.split(/\s+/).filter(Boolean);
+        const lines: string[] = [];
+        let line = '';
+        for (const word of words) {
+          const test = line ? `${line} ${word}` : word;
+          if (context.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = word;
+            if (lines.length === maxLines) break;
+          } else {
+            line = test;
+          }
+        }
+        if (lines.length < maxLines && line) lines.push(line);
+        return lines.slice(0, maxLines);
+      };
+      const drawLines = (lines: string[], x: number, startY: number, lineHeight: number) => {
+        lines.forEach((line, index) => context.fillText(line, x, startY + index * lineHeight));
+      };
+      const orgLine = `${archive.organizationName.toUpperCase()} · ${batchYearText}`;
+      const finish = () => setIsRenderingCanvas(false);
+
+      const photo = new Image();
+      photo.crossOrigin = 'anonymous';
+      photo.onerror = () => {
+        context.fillStyle = vintage ? '#e7dfd0' : '#1b1f2b';
+        context.fillRect(margin, 420, w - margin * 2, 700);
+        finish();
+      };
+      photo.onload = () => {
+        if (layout === 'bleed') {
+          const scale = Math.max(w / photo.width, h / photo.height);
+          const dw = photo.width * scale;
+          const dh = photo.height * scale;
+          context.drawImage(photo, (w - dw) / 2, (h - dh) / 2, dw, dh);
+          const veil = context.createLinearGradient(0, h * 0.34, 0, h);
+          veil.addColorStop(0, 'rgba(0, 0, 0, 0)');
+          veil.addColorStop(0.5, 'rgba(0, 0, 0, 0.58)');
+          veil.addColorStop(1, 'rgba(0, 0, 0, 0.94)');
+          context.fillStyle = veil;
+          context.fillRect(0, 0, w, h);
+          context.textAlign = 'center';
+          context.font = 'bold 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+          context.fillStyle = 'rgba(255, 255, 255, 0.82)';
+          context.fillText(orgLine, w / 2, 300);
+          context.font = 'bold 68px Georgia, "Times New Roman", serif';
+          context.fillStyle = '#ffffff';
+          drawLines(wrapLines(archive.title, w - margin * 2, 2, 'bold 68px Georgia, "Times New Roman", serif'), w / 2, 1300, 78);
+          context.font = 'italic 34px Georgia, "Times New Roman", serif';
+          context.fillStyle = 'rgba(255, 255, 255, 0.9)';
+          drawLines(wrapLines(`"${caption}"`, w - margin * 2 - 60, 3, 'italic 34px Georgia, "Times New Roman", serif'), w / 2, 1420, 44);
+          if (address) {
+            context.font = '500 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            context.fillStyle = 'rgba(255, 255, 255, 0.55)';
+            context.fillText(address, w / 2, 1560);
+          }
+          finish();
+          return;
+        }
+
+        if (layout === 'editorial') {
+          context.textAlign = 'left';
+          context.font = 'bold 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+          context.fillStyle = accentInk;
+          context.fillText(orgLine, margin, 300);
+          context.strokeStyle = vintage ? 'rgba(28, 25, 23, 0.18)' : 'rgba(255, 255, 255, 0.18)';
+          context.lineWidth = 2;
+          context.beginPath();
+          context.moveTo(margin, 330);
+          context.lineTo(w - margin, 330);
+          context.stroke();
+          const frameW = w - margin * 2;
+          const frameH = Math.round(frameW * 0.72);
+          const frameY = 380;
+          const scale = Math.max(frameW / photo.width, frameH / photo.height);
+          const dw = photo.width * scale;
+          const dh = photo.height * scale;
+          context.save();
+          context.beginPath();
+          context.rect(margin, frameY, frameW, frameH);
+          context.clip();
+          context.drawImage(photo, margin + (frameW - dw) / 2, frameY + (frameH - dh) / 2, dw, dh);
+          context.restore();
+          context.font = 'bold 92px Georgia, "Times New Roman", serif';
+          context.fillStyle = ink;
+          const titleLines = wrapLines(archive.title, frameW, 2, 'bold 92px Georgia, "Times New Roman", serif');
+          drawLines(titleLines, margin, frameY + frameH + 140, 104);
+          const afterTitle = frameY + frameH + 140 + (titleLines.length - 1) * 104;
+          context.font = 'italic 36px Georgia, "Times New Roman", serif';
+          context.fillStyle = quietInk;
+          drawLines(wrapLines(`"${caption}"`, frameW - 40, 3, 'italic 36px Georgia, "Times New Roman", serif'), margin, afterTitle + 70, 48);
+          if (address) {
+            context.font = '500 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            context.fillStyle = quietInk;
+            context.fillText(address, margin, 1560);
+          }
+          finish();
+          return;
+        }
+
+        // gallery: quiet, small photo, lots of air
+        context.textAlign = 'center';
+        context.font = 'bold 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        context.fillStyle = accentInk;
+        context.fillText(orgLine, w / 2, 320);
+        const gw = 700;
+        const gh = Math.round(gw * (photo.height / photo.width));
+        const gx = (w - gw) / 2;
+        const gy = 400;
+        const scale = Math.max(gw / photo.width, gh / photo.height);
+        const dw = photo.width * scale;
+        const dh = photo.height * scale;
+        context.save();
+        context.beginPath();
+        context.rect(gx, gy, gw, Math.min(gh, 820));
+        context.clip();
+        context.drawImage(photo, gx + (gw - dw) / 2, gy + (Math.min(gh, 820) - dh) / 2, dw, dh);
+        context.restore();
+        const photoBottom = gy + Math.min(gh, 820);
+        context.font = 'bold 56px Georgia, "Times New Roman", serif';
+        context.fillStyle = ink;
+        drawLines(wrapLines(archive.title, w - margin * 2, 2, 'bold 56px Georgia, "Times New Roman", serif'), w / 2, Math.min(photoBottom + 130, 1330), 66);
+        context.font = 'italic 32px Georgia, "Times New Roman", serif';
+        context.fillStyle = quietInk;
+        drawLines(wrapLines(`"${caption}"`, w - margin * 2 - 120, 2, 'italic 32px Georgia, "Times New Roman", serif'), w / 2, Math.min(photoBottom + 270, 1440), 44);
+        if (address) {
+          context.font = '500 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+          context.fillStyle = quietInk;
+          context.fillText(address, w / 2, Math.min(photoBottom + 400, 1540));
+        }
+        finish();
+      };
+      photo.src = currentPhotoUrl;
+    };
+
+    if (cardLayout !== 'classic') {
+      drawLayoutCard(cardLayout);
+      return;
+    }
 
     // 1. Draw Canvas Background
     if (storyStyle === 'vintage') {
@@ -264,31 +440,6 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
         if (address) ctx.fillText(address, width / 2, quoteEndY + 56);
       }
 
-      // Bottom CTA Banner (Link in Bio / Link Sticker)
-      if (isStory) {
-        const linkPillY = height - 168;
-        const linkPillW = 620;
-        const linkPillH = 76;
-
-        // Gradient Link Sticker Button
-        const linkGrad = ctx.createLinearGradient(width / 2 - linkPillW / 2, 0, width / 2 + linkPillW / 2, 0);
-        if (isVintage) {
-          linkGrad.addColorStop(0, '#d97706');
-          linkGrad.addColorStop(1, '#b45309');
-        } else {
-          linkGrad.addColorStop(0, '#f59e0b');
-          linkGrad.addColorStop(1, '#ec4899');
-        }
-
-        ctx.fillStyle = linkGrad;
-        drawRoundedRect(width / 2 - linkPillW / 2, linkPillY, linkPillW, linkPillH, linkPillH / 2);
-        ctx.fill();
-
-        ctx.font = 'bold 28px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText('TAP THE LINK TO OPEN THE ARCHIVE', width / 2, linkPillY + 48);
-      }
-
       setIsRenderingCanvas(false);
     };
 
@@ -358,7 +509,7 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
     };
 
     img.src = currentPhotoUrl;
-  }, [mode, storyStyle, currentPhotoUrl, archive, batchYearText, cardCaption]);
+  }, [mode, storyStyle, currentPhotoUrl, archive, batchYearText, cardCaption, cardLayout]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -646,6 +797,34 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
                     >
                       <div className="text-xs font-bold leading-tight">{s.label}</div>
                       <div className="text-[10px] opacity-70 truncate">{s.desc}</div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* 1b. Card design */}
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-neutral-300 uppercase tracking-wider flex items-center gap-1.5">
+                  <Layers className="w-3.5 h-3.5 text-amber-400" />
+                  <span>1b. Card Design</span>
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  {([{ id: 'classic', label: 'Classic', desc: 'Photo in a frame' },
+                     { id: 'bleed', label: 'Photo-led', desc: 'Full-bleed, words below' },
+                     { id: 'editorial', label: 'Editorial', desc: 'Big title, framed photo' },
+                     { id: 'gallery', label: 'Gallery', desc: 'Small photo, lots of air' }] as const).map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      onClick={() => setCardLayout(option.id)}
+                      className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                        cardLayout === option.id
+                          ? 'border-amber-400 bg-amber-500/15 text-amber-300 ring-1 ring-amber-400'
+                          : 'border-white/10 bg-neutral-950 text-neutral-400 hover:border-white/20'
+                      }`}
+                    >
+                      <div className="text-xs font-bold leading-tight">{option.label}</div>
+                      <div className="text-[10px] opacity-70 truncate">{option.desc}</div>
                     </button>
                   ))}
                 </div>
