@@ -91,13 +91,13 @@ export function ImageCropPreview({ src, onApply, onClose }: { src: string; onApp
     }
   }} className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4">
     <div className="bg-neutral-900 text-white rounded-2xl p-4 w-full max-w-lg max-h-[90dvh] overflow-auto space-y-3">
-      <div className="flex justify-between items-center"><h3>Preview and crop</h3><button autoFocus type="button" onClick={onClose} className="min-h-11 px-3">Cancel</button></div>
+      <div className="flex justify-between items-center gap-3"><h3 className="text-sm font-semibold tracking-wide">Preview and crop</h3><button autoFocus type="button" onClick={onClose} className="min-h-11 px-4 rounded-xl bg-white/10 border border-white/15 text-xs font-semibold">Cancel</button></div>
       <div
         ref={box}
         role="application"
         aria-label="Drag to move the photo, pinch or scroll to zoom"
         className="relative overflow-hidden bg-black mx-auto touch-none select-none cursor-grab active:cursor-grabbing"
-        style={{ aspectRatio: ratio, width: `min(100%, ${45 * ratio}vh)` }}
+        style={{ aspectRatio: ratio, width: `min(100%, ${38 * ratio}vh)` }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -107,13 +107,13 @@ export function ImageCropPreview({ src, onApply, onClose }: { src: string; onApp
         <img ref={img} src={src} crossOrigin="anonymous" alt="Crop preview" onLoad={(event) => setSize({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })} onError={() => setError('Image preview could not load. Try a local file.')} style={{ position: 'absolute', width: `${width}%`, height: `${height}%`, maxWidth: 'none', left: `${-(width - 100) * x / 100}%`, top: `${-(height - 100) * y / 100}%` }} />
       </div>
       <div className="flex items-center justify-between gap-2">
-      <label className="block">Shape <select value={ratio} onChange={(event) => setRatio(Number(event.target.value))} className="bg-neutral-800 p-2 ml-2"><option value={1}>Square</option><option value={4 / 3}>Landscape 4:3</option><option value={16 / 9}>Wide 16:9</option><option value={3 / 4}>Portrait 3:4</option></select></label>
-        <button type="button" onClick={reset} className="min-h-11 px-4 rounded-xl bg-neutral-800 border border-white/15">Reset</button>
+      <label className="block text-xs text-neutral-300">Shape <select value={ratio} onChange={(event) => setRatio(Number(event.target.value))} className="bg-neutral-800 border border-white/10 rounded-lg p-2 ml-2 text-xs text-white"><option value={1}>Square</option><option value={4 / 3}>Landscape 4:3</option><option value={16 / 9}>Wide 16:9</option><option value={3 / 4}>Portrait 3:4</option></select></label>
+        <button type="button" onClick={reset} className="min-h-11 px-4 rounded-xl bg-neutral-800 border border-white/15 text-xs font-semibold">Reset</button>
       </div>
-      {([{ name: 'Zoom', value: zoom, min: 1, max: 3, step: 0.01, set: setZoom }, { name: 'Horizontal position', value: x, min: 0, max: 100, step: 1, set: setX }, { name: 'Vertical position', value: y, min: 0, max: 100, step: 1, set: setY }]).map(control => <label key={control.name} className="block text-sm">{control.name}<input className="block w-full min-h-11" type="range" min={control.min} max={control.max} step={control.step} value={control.value} onChange={event => control.set(Number(event.target.value))} /></label>)}
+      {([{ name: 'Zoom', value: zoom, min: 1, max: 3, step: 0.01, set: setZoom }, { name: 'Horizontal position', value: x, min: 0, max: 100, step: 1, set: setX }, { name: 'Vertical position', value: y, min: 0, max: 100, step: 1, set: setY }]).map(control => <label key={control.name} className="block text-xs text-neutral-300">{control.name}<input className="block w-full min-h-11 accent-amber-400" type="range" min={control.min} max={control.max} step={control.step} value={control.value} onChange={event => control.set(Number(event.target.value))} /></label>)}
       {error && <p role="alert" className="text-rose-300">{error}</p>}
-      <button type="button" onClick={apply} className="w-full min-h-11 bg-amber-400 text-black rounded-xl">Apply crop to selected image</button>
-      <p className="text-xs text-neutral-400">This changes the selection, not the original file on your device. Save the memory to keep this crop.</p>
+      <button type="button" onClick={apply} className="w-full min-h-11 bg-amber-400 hover:brightness-110 text-black rounded-xl text-sm font-bold">Apply crop to selected image</button>
+      <p className="text-[11px] leading-4 text-neutral-400">This changes the selection, not the original file on your device. Save the memory to keep this crop.</p>
     </div>
   </div>;
 }
