@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { NextFunction, Request, Response } from 'express';
 import { archiveVideoCount, enforceArchiveVideoLimit } from '../server/videoPolicy';
 import { db } from '../server/db';
+import { R2_LIMITS } from '../server/r2';
 
 function mockResponse() {
   const state: { status?: number; body?: unknown } = {};
@@ -12,23 +13,28 @@ function mockResponse() {
   return { res, state };
 }
 
-describe('archive-wide video policy', () => {
-  it('rejects a ninth combined Journey/Vault video while allowing non-video uploads', () => {
-    const archiveId = `video-policy-${Date.now()}`;
-    db.mediaItems.set(archiveId, [
-      { id: 'v1', archiveId, type: 'video', url: 'one.mp4', caption: '', altText: '', tags: [], notes: [], position: 0, createdAt: new Date().toISOString() } as any,
-      { id: 'v2', archiveId, type: 'video', url: 'two.mp4', caption: '', altText: '', tags: [], notes: [], position: 1, createdAt: new Date().toISOString() } as any,
-      { id: 'v3', archiveId, type: 'video', url: 'three.mp4', caption: '', altText: '', tags: [], notes: [], position: 2, createdAt: new Date().toISOString() } as any,
-      { id: 'v4', archiveId, type: 'video', url: 'four.mp4', caption: '', altText: '', tags: [], notes: [], position: 3, createdAt: new Date().toISOString() } as any,
-      { id: 'v5', archiveId, type: 'video', url: 'five.mp4', caption: '', altText: '', tags: [], notes: [], position: 4, createdAt: new Date().toISOString() } as any
-    ]);
-    db.timelineEvents.set(archiveId, [
-      { id: 't1', archiveId, title: 'A', description: 'A', yearLabel: '2025', mediaUrl: 'a.mp4', tags: [], position: 0, isDraft: false, createdAt: new Date().toISOString() } as any,
-      { id: 't2', archiveId, title: 'B', description: 'B', yearLabel: '2025', mediaUrl: 'b.webm', tags: [], position: 1, isDraft: false, createdAt: new Date().toISOString() } as any,
-      { id: 't3', archiveId, title: 'C', description: 'C', yearLabel: '2025', mediaUrl: 'c.mov', tags: [], position: 2, isDraft: false, createdAt: new Date().toISOString() } as any
-    ]);
+function seedVideos(archiveId: string, vaultCount: number, journeyCount: number) {
+  db.mediaItems.set(archiveId, Array.from({ length: vaultCount }, (_, index) => ({
+    id: `v${index + 1}`, archiveId, type: 'video', url: `vault-${index + 1}.mp4`, caption: '', altText: '',
+    tags: [], notes: [], position: index, createdAt: new Date().toISOString()
+  }) as any));
+  db.timelineEvents.set(archiveId, Array.from({ length: journeyCount }, (_, index) => ({
+    id: `t${index + 1}`, archiveId, title: `M${index + 1}`, description: 'milestone', yearLabel: '2025',
+    mediaUrl: `journey-${index + 1}.mp4`, tags: [], position: index, isDraft: false, createdAt: new Date().toISOString()
+  }) as any));
+}
 
-    expect(archiveVideoCount(archiveId)).toBe(8);
+function cleanup(archiveId: string) {
+  db.mediaItems.delete(archiveId);
+  db.timelineEvents.delete(archiveId);
+}
+
+describe('archive-wide video policy', () => {
+  it('rejects a new video once the archive-wide allowance is used up, while allowing non-video uploads', () => {
+    const archiveId = `video-policy-${Date.now()}`;
+    // Fill the archive to its archive-wide allowance using the section allowances.
+    seedVideos(archiveId, R2_LIMITS.maxVaultVideos, R2_LIMITS.maxTimelineVideos);
+    expect(archiveVideoCount(archiveId)).toBe(R2_LIMITS.maxArchiveVideos);
 
     const { res, state } = mockResponse();
     let nextCalled = false;
@@ -42,14 +48,31 @@ describe('archive-wide video policy', () => {
 
     expect(nextCalled).toBe(false);
     expect(state.status).toBe(413);
-    expect(String((state.body as any).error)).toContain('maximum of 8 videos');
+    expect(String((state.body as any).error)).toContain(`maximum of ${R2_LIMITS.maxArchiveVideos} videos`);
 
     const imageResponse = mockResponse();
     nextCalled = false;
     enforceArchiveVideoLimit({ ...request, body: { purpose: 'vault', contentType: 'image/jpeg' } } as Request, imageResponse.res, (() => { nextCalled = true; }) as NextFunction);
     expect(nextCalled).toBe(true);
 
-    db.mediaItems.delete(archiveId);
-    db.timelineEvents.delete(archiveId);
+    cleanup(archiveId);
+  });
+
+  it('allows one more video while the archive is still under its allowance', () => {
+    const archiveId = `video-policy-under-${Date.now()}`;
+    seedVideos(archiveId, R2_LIMITS.maxVaultVideos, R2_LIMITS.maxTimelineVideos - 1);
+    expect(archiveVideoCount(archiveId)).toBe(R2_LIMITS.maxArchiveVideos - 1);
+
+    const { res } = mockResponse();
+    let nextCalled = false;
+    enforceArchiveVideoLimit({
+      method: 'POST',
+      originalUrl: `/api/archives/${archiveId}/timeline`,
+      url: `/api/archives/${archiveId}/timeline`,
+      body: { mediaUrl: 'https://example.test/one-more.mp4' }
+    } as Request, res, (() => { nextCalled = true; }) as NextFunction);
+    expect(nextCalled).toBe(true);
+
+    cleanup(archiveId);
   });
 });

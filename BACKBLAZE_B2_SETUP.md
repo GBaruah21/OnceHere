@@ -47,10 +47,11 @@ A provider account existing is not proof that uploads, protected reads, and dele
 
 - Source image: 10 MB maximum.
 - Source video: 20 MB maximum.
-- Media Vault: 100 attachments, at most 5 videos.
+- Media Vault: 100 attachments, at most 12 videos.
 - Journey: 20 media attachments, at most 3 videos.
 - Yearbook: 250 uploaded portrait allowance.
-- Memory Wall: 5 image-attached Memory Notes; videos are not allowed there; text-only notes can continue.
+- Memory Wall: 15 image-attached Memory Notes; videos are not allowed there; text-only notes can continue.
+- Archive-wide video total: 18 videos across Media Vault + Journey combined.
 - Shared uploaded-media ceiling: 500 MB per archive.
 
 Large non-GIF images are browser-optimized toward approximately 1.25 MB and a maximum 2048 px dimension when compression reduces the file size. See [CURRENT_LIMITS.md](CURRENT_LIMITS.md) for the complete current rules.

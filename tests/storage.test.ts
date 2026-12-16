@@ -79,7 +79,7 @@ describe('S3-compatible object storage uploads', () => {
   it('enforces storage-saving source and per-archive limits', () => {
     expect(R2_LIMITS.imageBytes).toBe(10 * 1024 * 1024);
     expect(R2_LIMITS.videoBytes).toBe(20 * 1024 * 1024);
-    expect(R2_LIMITS.maxArchiveVideos).toBe(8);
+    expect(R2_LIMITS.maxArchiveVideos).toBe(18);
     expect(R2_LIMITS.maxTotalBytesPerArchive).toBe(500 * 1024 * 1024);
     expect(validateUpload('image/jpeg', R2_LIMITS.imageBytes)).toBe('image');
     expect(validateUpload('video/mp4', R2_LIMITS.videoBytes)).toBe('video');
