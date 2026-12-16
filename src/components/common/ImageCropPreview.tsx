@@ -89,15 +89,16 @@ export function ImageCropPreview({ src, onApply, onClose }: { src: string; onApp
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
       if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     }
-  }} className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4">
-    <div className="bg-neutral-900 text-white rounded-2xl p-4 w-full max-w-lg max-h-[90dvh] overflow-auto space-y-3">
-      <div className="flex justify-between items-center gap-3"><h3 className="text-sm font-semibold tracking-wide">Preview and crop</h3><button autoFocus type="button" onClick={onClose} className="min-h-11 px-4 rounded-xl bg-white/10 border border-white/15 text-xs font-semibold">Cancel</button></div>
+  }} className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-3">
+    <div className="bg-neutral-900 text-white rounded-2xl w-full max-w-lg max-h-[94dvh] flex flex-col overflow-hidden">
+      <div className="flex justify-between items-center gap-3 px-4 pt-4 pb-2 shrink-0"><h3 className="text-sm font-semibold tracking-wide">Preview and crop</h3><button autoFocus type="button" onClick={onClose} className="min-h-11 px-4 rounded-xl bg-white/10 border border-white/15 text-xs font-semibold">Cancel</button></div>
+      <div className="flex-1 min-h-0 overflow-y-auto px-4 pb-2 space-y-3">
       <div
         ref={box}
         role="application"
         aria-label="Drag to move the photo, pinch or scroll to zoom"
         className="relative overflow-hidden bg-black mx-auto touch-none select-none cursor-grab active:cursor-grabbing"
-        style={{ aspectRatio: ratio, width: `min(100%, ${38 * ratio}vh)` }}
+        style={{ aspectRatio: ratio, width: `min(100%, ${34 * ratio}vh)` }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -112,8 +113,11 @@ export function ImageCropPreview({ src, onApply, onClose }: { src: string; onApp
       </div>
       {([{ name: 'Zoom', value: zoom, min: 1, max: 3, step: 0.01, set: setZoom }, { name: 'Horizontal position', value: x, min: 0, max: 100, step: 1, set: setX }, { name: 'Vertical position', value: y, min: 0, max: 100, step: 1, set: setY }]).map(control => <label key={control.name} className="block text-xs text-neutral-300">{control.name}<input className="block w-full min-h-11 accent-amber-400" type="range" min={control.min} max={control.max} step={control.step} value={control.value} onChange={event => control.set(Number(event.target.value))} /></label>)}
       {error && <p role="alert" className="text-rose-300">{error}</p>}
-      <button type="button" onClick={apply} className="w-full min-h-11 bg-amber-400 hover:brightness-110 text-black rounded-xl text-sm font-bold">Apply crop to selected image</button>
-      <p className="text-[11px] leading-4 text-neutral-400">This changes the selection, not the original file on your device. Save the memory to keep this crop.</p>
+      </div>
+      <div className="px-4 pt-2 pb-4 space-y-2 shrink-0 border-t border-white/10 bg-neutral-900">
+        <button type="button" onClick={apply} className="w-full min-h-11 bg-amber-400 hover:brightness-110 text-black rounded-xl text-sm font-bold">Apply crop to selected image</button>
+        <p className="text-[11px] leading-4 text-neutral-400">This changes the selection, not the original file on your device. Save the memory to keep this crop.</p>
+      </div>
     </div>
   </div>;
 }
