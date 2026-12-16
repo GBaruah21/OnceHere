@@ -164,9 +164,12 @@ export async function createImagePreview(file: File): Promise<File | null> {
 
 /**
  * Poster frame for an uploaded video, captured in the browser from the file the
- * person just chose. No transcoding, no server work: one frame at about a second
- * in, scaled to the preview size. Used as the tile and lightbox image so a page
- * view never has to fetch video bytes.
+ * person just chose. No transcoding, no server work.
+ *
+ * The poster is the video's first frame. Only when that frame is black or blank
+ * does it look further in: the middle first, then offsets either side, until a
+ * frame with real picture is found. If the video has no usable frame at all it
+ * returns null and the tile stays on the plain play card, never a black poster.
  */
 export async function createVideoPoster(file: File): Promise<File | null> {
   const objectUrl = URL.createObjectURL(file);
@@ -182,14 +185,6 @@ export async function createVideoPoster(file: File): Promise<File | null> {
       video.onerror = () => { window.clearTimeout(timer); reject(new Error('Video could not be read')); };
     });
     const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
-    const seekTo = duration > 2 ? 1 : Math.min(0.2, duration / 2);
-    if (seekTo > 0) {
-      await new Promise<void>((resolve) => {
-        const timer = window.setTimeout(() => resolve(), 8000);
-        video.onseeked = () => { window.clearTimeout(timer); resolve(); };
-        try { video.currentTime = seekTo; } catch { window.clearTimeout(timer); resolve(); }
-      });
-    }
     const width = video.videoWidth || 1280;
     const height = video.videoHeight || 720;
     const scale = Math.min(1, PREVIEW_MAX_DIMENSION / Math.max(width, height));
@@ -198,9 +193,50 @@ export async function createVideoPoster(file: File): Promise<File | null> {
     canvas.height = Math.max(1, Math.round(height * scale));
     const context = canvas.getContext('2d');
     if (!context) return null;
-    context.imageSmoothingEnabled = true;
-    context.imageSmoothingQuality = 'high';
-    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    const seek = async (seconds: number) => {
+      if (seconds <= 0) return;
+      await new Promise<void>((resolve) => {
+        const timer = window.setTimeout(() => resolve(), 8000);
+        video.onseeked = () => { window.clearTimeout(timer); resolve(); };
+        try { video.currentTime = seconds; } catch { window.clearTimeout(timer); resolve(); }
+      });
+    };
+
+    // Brightness and spread of what was just drawn: a black or flat frame has
+    // almost no spread, and a black one has almost no brightness.
+    const frameStats = () => {
+      const probe = document.createElement('canvas');
+      probe.width = 64; probe.height = 36;
+      const pctx = probe.getContext('2d');
+      if (!pctx) return { mean: 128, spread: 40 };
+      pctx.drawImage(canvas, 0, 0, 64, 36);
+      const data = pctx.getImageData(0, 0, 64, 36).data;
+      let sum = 0; let sumSq = 0; const n = data.length / 4;
+      for (let i = 0; i < data.length; i += 4) {
+        const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+        sum += gray; sumSq += gray * gray;
+      }
+      const mean = sum / n;
+      return { mean, spread: Math.sqrt(Math.max(0, sumSq / n - mean * mean)) };
+    };
+    const usable = (st: { mean: number; spread: number }) => st.mean >= 20 && st.spread >= 6;
+
+    // First frame, then the middle, then either side of it.
+    const candidates = duration > 0
+      ? [0, duration * 0.5, duration * 0.4, duration * 0.6, duration * 0.3, duration * 0.7, duration * 0.2, duration * 0.8, duration * 0.1, duration * 0.9]
+      : [0];
+    let captured = false;
+    for (const seconds of candidates) {
+      const at = Math.max(0, Math.min(seconds, Math.max(0, duration - 0.05)));
+      await seek(at);
+      context.imageSmoothingEnabled = true;
+      context.imageSmoothingQuality = 'high';
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      if (usable(frameStats())) { captured = true; break; }
+    }
+    if (!captured) return null;
+
     let quality = 0.75;
     let blob = await canvasToBlob(canvas, quality);
     while (blob.size > PREVIEW_TARGET_BYTES && quality > 0.5) {
