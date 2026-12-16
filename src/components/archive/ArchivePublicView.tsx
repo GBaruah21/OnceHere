@@ -847,6 +847,15 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
   const [isAddingNote, setIsAddingNote] = useState(false);
   const [newNoteAuthor, setNewNoteAuthor] = useState('');
   const [newNoteText, setNewNoteText] = useState('');
+  // A long archive on a phone meant a lot of swiping to get back up. This shows
+  // only after the first screen, and sits on the side away from the dock.
+  const [showBackToTop, setShowBackToTop] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setShowBackToTop(window.scrollY > window.innerHeight * 1.2);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   const [newNoteRole, setNewNoteRole] = useState('');
   const [newNoteImageUrl, setNewNoteImageUrl] = useState('');
   const [isUploadingNoteImage, setIsUploadingNoteImage] = useState(false);
@@ -2006,7 +2015,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                       <button
                         type="button"
                         onClick={() => setVisibleMemberCount((count) => Math.min(count + memberViewMoreBatchSize, filteredMembers.length))}
-                        className="px-5 py-2.5 rounded-full bg-amber-400 text-neutral-950 text-xs font-bold hover:brightness-110 transition-all"
+                        className="min-h-11 inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-amber-400 text-neutral-950 text-xs font-bold hover:brightness-110 transition-all"
                       >
                         View more people ({filteredMembers.length - visibleMemberCount})
                       </button>
@@ -2299,7 +2308,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                       <button
                         type="button"
                         onClick={() => setVisibleMediaCount((count) => Math.min(count + mediaViewMoreBatchSize, sortedAndFilteredMedia.length))}
-                        className="px-5 py-2.5 rounded-full bg-amber-400 text-neutral-950 text-xs font-bold hover:brightness-110"
+                        className="min-h-11 inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-amber-400 text-neutral-950 text-xs font-bold hover:brightness-110"
                       >
                         View more memories ({sortedAndFilteredMedia.length - visibleMediaCount})
                       </button>
@@ -2307,7 +2316,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                       <button
                         type="button"
                         onClick={() => setVisibleMediaCount(defaultMediaDisplayCount)}
-                        className="px-5 py-2.5 rounded-full bg-white/10 border border-white/15 text-white text-xs font-semibold hover:bg-white/15"
+                        className="min-h-11 inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-white/10 border border-white/15 text-white text-xs font-semibold hover:bg-white/15"
                       >
                         Show fewer memories
                       </button>
@@ -2584,7 +2593,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                         <button
                           type="button"
                           onClick={() => setVisibleWallCount((count) => Math.min(count + wallViewMoreBatchSize, availableWallPosts.length))}
-                          className="px-5 py-2.5 rounded-full bg-amber-400 text-neutral-950 text-xs font-bold hover:brightness-110 transition-all"
+                          className="min-h-11 inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-amber-400 text-neutral-950 text-xs font-bold hover:brightness-110 transition-all"
                         >
                           View more notes ({availableWallPosts.length - visibleWallCount})
                         </button>
@@ -2705,6 +2714,17 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
       </main>
 
       {/* 3. ANIMATED EXPANDABLE FLOATING ACTION DOCK */}
+      {showBackToTop && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Back to top"
+          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-3 sm:left-6 z-40 w-11 h-11 rounded-full bg-neutral-900/85 border border-white/20 text-white backdrop-blur-md shadow-lg flex items-center justify-center hover:bg-neutral-800 transition-colors"
+        >
+          <ArrowUp className="w-5 h-5" />
+        </button>
+      )}
+
       <motion.div drag dragConstraints={dockBounds} dragElastic={0} dragMomentum={false} onDragStart={() => { dockDragged.current = true; }} onDragEnd={() => { setTimeout(() => { dockDragged.current = false; }, 150); }} className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-3 sm:right-6 z-40 flex flex-col items-end max-w-[calc(100vw-1.5rem)]" style={{ touchAction: 'none' }}>
         {/* Backdrop dismiss when floating menu is open */}
         {isFloatingMenuOpen && (
