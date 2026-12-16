@@ -1577,7 +1577,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                 onClick={() => handleSelectTab(tab.id, tab.id)}
                 data-cursor="hover"
                 data-cursor-text={tab.label.toUpperCase()}
-                className={`relative px-4 py-1.5 rounded-full text-xs font-medium transition-all duration-300 flex items-center gap-1.5 cursor-pointer ${
+                className={`relative min-h-11 sm:min-h-9 px-4 py-1.5 rounded-full text-xs font-medium transition-all duration-300 inline-flex items-center gap-1.5 cursor-pointer ${
                   archive.themeId === 'paper-polaroids'
                     ? isTabActive
                       ? 'text-amber-900 font-bold bg-amber-100/90 shadow-sm'
@@ -1705,7 +1705,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
             onClick={() => setIsAddingNote(true)}
             data-cursor="note"
             data-cursor-text="SIGN NOTE"
-            className={`px-4 py-1.5 rounded-full text-xs font-mono font-bold tracking-wider uppercase shadow-lg active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer border ${
+            className={`min-h-11 sm:min-h-9 px-4 py-1.5 rounded-full text-xs font-mono font-bold tracking-wider uppercase shadow-lg active:scale-95 transition-all inline-flex items-center gap-1.5 cursor-pointer border ${
               archive.themeId === 'paper-polaroids'
                 ? 'border-amber-700 text-amber-950 bg-amber-100 hover:bg-amber-200'
                 : 'border-amber-400/40 text-amber-300 bg-amber-400/10 hover:bg-amber-400/20'
@@ -1730,7 +1730,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
             <button
               key={tab.id}
               onClick={() => handleSelectTab(tab.id, tab.id)}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition-all cursor-pointer ${
+              className={`px-3 min-h-11 sm:min-h-9 rounded-full text-xs font-medium whitespace-nowrap inline-flex items-center gap-1.5 transition-all cursor-pointer ${
                 archive.themeId === 'paper-polaroids'
                   ? isTabActive
                     ? 'bg-amber-800 text-white font-bold shadow-sm'
@@ -2000,7 +2000,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                       <button
                         onClick={() => setMediaSort('curated')}
                         data-cursor="hover"
-                        className={`px-2.5 sm:px-3 min-h-11 sm:min-h-0 py-2 sm:py-1.5 rounded-xl font-mono text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap ${
+                        className={`px-2.5 sm:px-3 min-h-11 sm:min-h-10 py-2 sm:py-1.5 rounded-xl font-mono text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap ${
                           mediaSort === 'curated'
                             ? 'bg-amber-400 text-neutral-950 shadow-md scale-105'
                             : 'bg-white/5 text-neutral-300 hover:bg-white/10'
@@ -2013,7 +2013,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                       <button
                         onClick={() => setMediaSort('newest')}
                         data-cursor="hover"
-                        className={`px-2.5 sm:px-3 min-h-11 sm:min-h-0 py-2 sm:py-1.5 rounded-xl font-mono text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap ${
+                        className={`px-2.5 sm:px-3 min-h-11 sm:min-h-10 py-2 sm:py-1.5 rounded-xl font-mono text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap ${
                           mediaSort === 'newest'
                             ? 'bg-amber-400 text-neutral-950 shadow-md scale-105'
                             : 'bg-white/5 text-neutral-300 hover:bg-white/10'
@@ -2027,7 +2027,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                       <button
                         onClick={() => setMediaSort('oldest')}
                         data-cursor="hover"
-                        className={`px-2.5 sm:px-3 min-h-11 sm:min-h-0 py-2 sm:py-1.5 rounded-xl font-mono text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap ${
+                        className={`px-2.5 sm:px-3 min-h-11 sm:min-h-10 py-2 sm:py-1.5 rounded-xl font-mono text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap ${
                           mediaSort === 'oldest'
                             ? 'bg-amber-400 text-neutral-950 shadow-md scale-105'
                             : 'bg-white/5 text-neutral-300 hover:bg-white/10'
@@ -2041,7 +2041,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                       <button
                         onClick={() => setMediaSort('highlights')}
                         data-cursor="hover"
-                        className={`px-2.5 sm:px-3 min-h-11 sm:min-h-0 py-2 sm:py-1.5 rounded-xl font-mono text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap ${
+                        className={`px-2.5 sm:px-3 min-h-11 sm:min-h-10 py-2 sm:py-1.5 rounded-xl font-mono text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap ${
                           mediaSort === 'highlights'
                             ? 'bg-amber-400 text-neutral-950 shadow-md scale-105'
                             : 'bg-white/5 text-neutral-300 hover:bg-white/10'
@@ -2056,7 +2056,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                         onClick={() => setMediaSort('random')}
                         data-cursor="hover"
                         title="Shuffle memories"
-                        className={`px-3 min-h-11 sm:min-h-0 py-2 sm:py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer ${
+                        className={`px-3 min-h-11 min-w-11 sm:min-w-0 sm:min-h-10 py-2 sm:py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer ${
                           mediaSort === 'random'
                             ? 'bg-amber-400 text-neutral-950 shadow-md'
                             : 'bg-white/5 text-neutral-300 hover:bg-white/10'
@@ -2917,7 +2917,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                           <button
                             type="button"
                             onClick={() => setLightboxShowOriginal((v) => !v)}
-                            className="absolute bottom-14 right-4 z-20 px-3 py-1.5 rounded-full bg-neutral-950/85 border border-white/20 text-[11px] font-mono text-white hover:bg-neutral-900 cursor-pointer"
+                            className="absolute bottom-14 right-4 z-20 min-h-11 px-4 inline-flex items-center rounded-full bg-neutral-950/85 border border-white/20 text-[11px] font-mono text-white hover:bg-neutral-900 cursor-pointer"
                             title={lightboxShowOriginal ? 'Back to the faster preview' : 'Load the full-resolution original'}
                           >
                             {lightboxShowOriginal ? 'Preview' : 'View original'}

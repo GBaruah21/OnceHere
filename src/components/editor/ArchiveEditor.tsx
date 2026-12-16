@@ -672,7 +672,7 @@ export const ArchiveEditor: React.FC<ArchiveEditorProps> = ({
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             onClick={onExitToPlatform}
-            className="p-2 rounded-xl text-neutral-400 hover:text-white bg-white/5 hover:bg-white/10 transition-colors flex items-center gap-1.5 text-xs font-medium cursor-pointer flex-shrink-0"
+            className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 justify-center p-2 rounded-xl text-neutral-400 hover:text-white bg-white/5 hover:bg-white/10 transition-colors flex items-center gap-1.5 text-xs font-medium cursor-pointer flex-shrink-0"
             title="Return to Main Platform"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -715,7 +715,7 @@ export const ArchiveEditor: React.FC<ArchiveEditorProps> = ({
         <div className="hidden lg:flex items-center gap-1 bg-black/40 p-1 rounded-xl border border-white/10">
           <button
             onClick={() => setViewport('desktop')}
-            className={`p-1.5 rounded-lg text-xs transition-all cursor-pointer ${
+            className={`min-h-10 min-w-10 inline-flex items-center justify-center rounded-lg text-xs transition-all cursor-pointer ${
               viewport === 'desktop' ? 'bg-amber-400 text-neutral-950 font-semibold' : 'text-neutral-400 hover:text-white'
             }`}
             title="Desktop View (100%)"
@@ -724,7 +724,7 @@ export const ArchiveEditor: React.FC<ArchiveEditorProps> = ({
           </button>
           <button
             onClick={() => setViewport('tablet')}
-            className={`p-1.5 rounded-lg text-xs transition-all cursor-pointer ${
+            className={`min-h-10 min-w-10 inline-flex items-center justify-center rounded-lg text-xs transition-all cursor-pointer ${
               viewport === 'tablet' ? 'bg-amber-400 text-neutral-950 font-semibold' : 'text-neutral-400 hover:text-white'
             }`}
             title="Tablet View (768px)"
@@ -733,7 +733,7 @@ export const ArchiveEditor: React.FC<ArchiveEditorProps> = ({
           </button>
           <button
             onClick={() => setViewport('mobile')}
-            className={`p-1.5 rounded-lg text-xs transition-all cursor-pointer ${
+            className={`min-h-10 min-w-10 inline-flex items-center justify-center rounded-lg text-xs transition-all cursor-pointer ${
               viewport === 'mobile' ? 'bg-amber-400 text-neutral-950 font-semibold' : 'text-neutral-400 hover:text-white'
             }`}
             title="Mobile View (375px)"
@@ -766,7 +766,7 @@ export const ArchiveEditor: React.FC<ArchiveEditorProps> = ({
           <button
             onClick={() => setIsDeployModalOpen(true)}
             id="open-deploy-modal-btn"
-            className="px-3 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-neutral-950 bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-300 hover:brightness-110 shadow-lg shadow-amber-500/20 active:scale-95 transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer"
+            className="min-h-11 sm:min-h-0 inline-flex items-center px-3 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-neutral-950 bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-300 hover:brightness-110 shadow-lg shadow-amber-500/20 active:scale-95 transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer"
           >
             <Rocket className="w-3.5 sm:w-4 h-3.5 sm:h-4" />
             <span className="hidden sm:inline">{archive.deploymentStatus === 'deployed' ? 'Domain & Update' : 'Choose Domain & Deploy'}</span>
@@ -993,7 +993,7 @@ export const ArchiveEditor: React.FC<ArchiveEditorProps> = ({
                   <button
                     key={item.id}
                     onClick={() => jumpPreviewToSection(item.id)}
-                    className={`px-3 py-1 rounded-xl text-[11px] font-medium transition-all cursor-pointer whitespace-nowrap ${
+                    className={`px-3 min-h-11 sm:min-h-9 inline-flex items-center rounded-xl text-[11px] font-medium transition-all cursor-pointer whitespace-nowrap ${
                       isItemActive
                         ? 'bg-amber-400 text-neutral-950 font-bold shadow-md'
                         : 'bg-white/5 text-neutral-300 hover:bg-white/10 hover:text-white'
@@ -1012,7 +1012,7 @@ export const ArchiveEditor: React.FC<ArchiveEditorProps> = ({
                 if (stage) stage.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               title="Scroll to Top"
-              className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-amber-400 text-xs transition-colors shrink-0 cursor-pointer"
+              className="min-h-10 min-w-10 inline-flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-amber-400 text-xs transition-colors shrink-0 cursor-pointer"
             >
               <ChevronUp className="w-4 h-4" />
             </button>
