@@ -117,3 +117,101 @@ export async function createImageThumbnail(file: File): Promise<File | null> {
     URL.revokeObjectURL(objectUrl);
   }
 }
+
+/**
+ * Medium preview used by the lightbox and by every in-page photo, so a visitor
+ * never downloads an original just by looking. 1280px long edge, WebP, quality
+ * stepped down until it fits the target. The original stays available behind an
+ * explicit "view original" action.
+ */
+export const PREVIEW_MAX_DIMENSION = 1280;
+export const PREVIEW_TARGET_BYTES = 80 * 1024;
+
+export async function createImagePreview(file: File): Promise<File | null> {
+  if (file.type === 'image/gif') return null;
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.decoding = 'async';
+    image.src = objectUrl;
+    await image.decode();
+    const longest = Math.max(image.naturalWidth, image.naturalHeight);
+    const scale = Math.min(1, PREVIEW_MAX_DIMENSION / longest);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const context = canvas.getContext('2d');
+    if (!context) return null;
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+    let quality = 0.78;
+    let blob = await canvasToBlob(canvas, quality);
+    while (blob.size > PREVIEW_TARGET_BYTES && quality > 0.5) {
+      quality -= 0.06;
+      blob = await canvasToBlob(canvas, quality);
+    }
+    // If the source is already smaller than the preview target, skip the object.
+    if (blob.size >= file.size * 0.9) return null;
+    return new File([blob], `preview-${outputName(file.name)}`, { type: 'image/webp', lastModified: file.lastModified });
+  } catch {
+    return null;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+/**
+ * Poster frame for an uploaded video, captured in the browser from the file the
+ * person just chose. No transcoding, no server work: one frame at about a second
+ * in, scaled to the preview size. Used as the tile and lightbox image so a page
+ * view never has to fetch video bytes.
+ */
+export async function createVideoPoster(file: File): Promise<File | null> {
+  const objectUrl = URL.createObjectURL(file);
+  const video = document.createElement('video');
+  video.preload = 'metadata';
+  video.muted = true;
+  video.playsInline = true;
+  video.src = objectUrl;
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const timer = window.setTimeout(() => reject(new Error('Video poster timed out')), 15000);
+      video.onloadedmetadata = () => { window.clearTimeout(timer); resolve(); };
+      video.onerror = () => { window.clearTimeout(timer); reject(new Error('Video could not be read')); };
+    });
+    const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+    const seekTo = duration > 2 ? 1 : Math.min(0.2, duration / 2);
+    if (seekTo > 0) {
+      await new Promise<void>((resolve) => {
+        const timer = window.setTimeout(() => resolve(), 8000);
+        video.onseeked = () => { window.clearTimeout(timer); resolve(); };
+        try { video.currentTime = seekTo; } catch { window.clearTimeout(timer); resolve(); }
+      });
+    }
+    const width = video.videoWidth || 1280;
+    const height = video.videoHeight || 720;
+    const scale = Math.min(1, PREVIEW_MAX_DIMENSION / Math.max(width, height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    const context = canvas.getContext('2d');
+    if (!context) return null;
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    let quality = 0.75;
+    let blob = await canvasToBlob(canvas, quality);
+    while (blob.size > PREVIEW_TARGET_BYTES && quality > 0.5) {
+      quality -= 0.06;
+      blob = await canvasToBlob(canvas, quality);
+    }
+    return new File([blob], `poster-${file.name.replace(/\.[^.]+$/, '') || 'video'}.webp`, { type: 'image/webp', lastModified: file.lastModified });
+  } catch {
+    return null;
+  } finally {
+    video.src = '';
+    URL.revokeObjectURL(objectUrl);
+  }
+}

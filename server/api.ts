@@ -1238,6 +1238,7 @@ apiRouter.post('/archives/:id/timeline', (req: Request, res: Response) => {
     icon: parsed.data.icon || '📍',
     location: parsed.data.location,
     mediaUrl: parsed.data.mediaUrl,
+    ...previewFieldsFromBody(req.body, id),
     tags: parsed.data.tags || [],
     position: db.getTimelineEvents(id).length,
     isDraft: false,
@@ -1535,10 +1536,10 @@ async function checkUploadQuota(
   if (purpose === 'timeline' && kind === 'video' && journeyVideoCount(archiveId) >= R2_LIMITS.maxTimelineVideos) {
     return `The Journey already has its maximum of ${R2_LIMITS.maxTimelineVideos} videos. Images can still be added until the ${R2_LIMITS.maxTimelineAttachments}-attachment total is reached.`;
   }
-  if (purpose === 'wall' && kind !== 'image') {
-    return 'Memory Notes accept image attachments only. Videos are not allowed on Memory Notes.';
+  if (purpose === 'wall' && kind === 'video' && wallVideoCount(archiveId) >= R2_LIMITS.maxWallVideos) {
+    return `This Memory Wall already has its maximum of ${R2_LIMITS.maxWallVideos} videos. You can still post a note with a photo or text only.`;
   }
-  if (purpose === 'wall' && wallPosts.filter((post) => Boolean(post.imageUrl)).length >= R2_LIMITS.maxWallImageAttachments) {
+  if (purpose === 'wall' && kind === 'image' && wallPosts.filter((post) => Boolean(post.imageUrl)).length >= R2_LIMITS.maxWallImageAttachments) {
     return `This Memory Wall already has ${R2_LIMITS.maxWallImageAttachments} image attachments. You can still post a text-only Memory Note.`;
   }
 
@@ -1553,8 +1554,26 @@ async function checkUploadQuota(
   return null;
 }
 
+/**
+ * Optional preview object reference (photo preview, or a video poster frame).
+ * Returns nothing unless both halves are present and the key belongs to this
+ * archive, so a caller can never point a preview at someone else's object.
+ */
+function previewFieldsFromBody(body: any, archiveId: string): { previewUrl?: string; previewStorageKey?: string } {
+  const url = body?.previewUrl;
+  const key = body?.previewStorageKey;
+  if (typeof url !== 'string' || typeof key !== 'string') return {};
+  if (!key.startsWith(`archives/${archiveId}/`)) return {};
+  if (url !== publicObjectUrl(key)) return {};
+  return { previewUrl: url, previewStorageKey: key };
+}
+
 function isVideoMediaUrl(url?: string): boolean {
   return Boolean(url && (/^data:video\//i.test(url) || /\.(mp4|webm|mov|m4v|ogv)(?:[?#]|$)/i.test(url)));
+}
+
+function wallVideoCount(archiveId: string): number {
+  return db.getWallPosts(archiveId, true).filter((post) => isVideoMediaUrl(post.imageUrl)).length;
 }
 
 function vaultVideoCount(archiveId: string): number {
@@ -1812,6 +1831,19 @@ apiRouter.post('/archives/:id/media', async (req: Request, res: Response) => {
     }
   }
 
+  // Optional medium preview (photo) or poster frame (video). Validated the same
+  // way as video thumbnails: it must be one of this archive's own objects.
+  let previewUrl: string | undefined;
+  let previewStorageKey: string | undefined;
+  if (typeof req.body.previewUrl === 'string' && typeof req.body.previewStorageKey === 'string') {
+    const key = req.body.previewStorageKey;
+    if (!key.startsWith(`archives/${id}/`) || req.body.previewUrl !== publicObjectUrl(key)) {
+      return res.status(400).json({ error: 'Invalid media preview reference.' });
+    }
+    previewUrl = req.body.previewUrl;
+    previewStorageKey = key;
+  }
+
   const item: MediaItem = {
     id: `med-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
     archiveId: id,
@@ -1819,6 +1851,8 @@ apiRouter.post('/archives/:id/media', async (req: Request, res: Response) => {
     url,
     thumbnailUrl,
     thumbnailStorageKey,
+    previewUrl,
+    previewStorageKey,
     caption: caption || '',
     altText: altText || caption || 'Archive memory photograph',
     tags: Array.isArray(tags) ? tags : [],
@@ -1978,13 +2012,16 @@ apiRouter.post('/archives/:id/wall', (req: Request, res: Response) => {
       return res.status(400).json({ error: 'Memory Note image reference is invalid.' });
     }
     if (isVideoMediaUrl(imageUrl)) {
-      return res.status(400).json({ error: 'Memory Notes accept image attachments only. Videos are not allowed.' });
+      if (wallVideoCount(targetId) >= R2_LIMITS.maxWallVideos) {
+        return res.status(413).json({ error: `This Memory Wall already has its maximum of ${R2_LIMITS.maxWallVideos} videos. You can still post a note with a photo or text only.` });
+      }
+    } else {
+      if (db.getWallPosts(targetId, true).filter((entry) => Boolean(entry.imageUrl)).length >= R2_LIMITS.maxWallImageAttachments) {
+        return res.status(413).json({ error: `This Memory Wall already has ${R2_LIMITS.maxWallImageAttachments} image attachments. You can still post a text-only Memory Note.` });
+      }
+      const wallPhotoError = photoQuotaError(targetId, 1);
+      if (wallPhotoError) return res.status(413).json({ error: wallPhotoError });
     }
-    if (db.getWallPosts(targetId, true).filter((entry) => Boolean(entry.imageUrl)).length >= R2_LIMITS.maxWallImageAttachments) {
-      return res.status(413).json({ error: `This Memory Wall already has ${R2_LIMITS.maxWallImageAttachments} image attachments. You can still post a text-only Memory Note.` });
-    }
-    const wallPhotoError = photoQuotaError(targetId, 1);
-    if (wallPhotoError) return res.status(413).json({ error: wallPhotoError });
   }
 
   const post: WallPost = {
@@ -1994,6 +2031,7 @@ apiRouter.post('/archives/:id/wall', (req: Request, res: Response) => {
     authorRole: authorRole ? authorRole.trim() : undefined,
     text: text.trim(),
     imageUrl: imageUrl ? imageUrl.trim() : undefined,
+    ...previewFieldsFromBody(req.body, targetId),
     cardStyle: cardStyle || 'polaroid',
     isPinned: false,
     isApproved: true,

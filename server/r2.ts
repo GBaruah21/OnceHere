@@ -21,9 +21,12 @@ export const R2_LIMITS = {
   maxTimelineAttachments: 20,
   maxTimelineVideos: 10,
   // Journey + Media Vault share one archive-wide video allowance.
-  maxArchiveVideos: 30,
-  // Memory Notes: optional image only, max 25 image-attached notes.
+  // Vault 20 + Journey 10 + Memory Notes 10.
+  maxArchiveVideos: 40,
+  // Memory Notes: optional photo or video, max 25 image-attached notes and
+  // max 10 video-attached notes. Wall videos also count toward maxArchiveVideos.
   maxWallImageAttachments: 25,
+  maxWallVideos: 10,
   // Archive-wide photo allowance: Vault images + Journey images + Memory Note
   // images. Yearbook portraits are not counted. 90 + 10 + 25 = 125, so the
   // allowance is exactly reachable when every section is full of photos.

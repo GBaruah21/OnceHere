@@ -28,6 +28,7 @@ import {
   Users,
   Menu,
   Send,
+  Play,
   Image as ImageIcon,
   MessageSquareHeart,
   Search,
@@ -78,8 +79,10 @@ import confetti from 'canvas-confetti';
 // on demand. This intentionally caps legacy archives that were configured to
 // render a very large first page.
 const COLLECTION_PAGE_SIZE = 12;
-// Single source of truth for the wall photo allowance (the server enforces the same number).
+// Single source of truth for the wall allowances (the server enforces the same numbers).
 const MEMORY_NOTE_IMAGE_LIMIT = PLATFORM_CONFIG.limits.maxWallImageAttachments;
+const MEMORY_NOTE_VIDEO_LIMIT = PLATFORM_CONFIG.limits.maxWallVideos;
+const isVideoSource = (value?: string) => Boolean(value && (/^data:video\//i.test(value) || /\.(mp4|webm|mov|m4v|ogv)(?:[?#]|$)/i.test(value)));
 
 interface ArchivePublicViewProps {
   archive: Archive;
@@ -515,6 +518,11 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
   const memberViewMoreBatchSize = Math.max(1, Number(memberSection?.settings?.viewMoreBatchSize ?? COLLECTION_PAGE_SIZE));
   const [visibleMemberCount, setVisibleMemberCount] = useState(memberInitialDisplayCount);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  // Originals and video bytes load only after an explicit action.
+  const [lightboxShowOriginal, setLightboxShowOriginal] = useState(false);
+  const [lightboxVideoOpen, setLightboxVideoOpen] = useState(false);
+  // A wall video note loads its bytes only after the play button is pressed.
+  const [wallVideoOpenId, setWallVideoOpenId] = useState<string | null>(null);
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
   const [memberMessages, setMemberMessages] = useState<MemberMessage[]>([]);
   const [memberNoteAuthor, setMemberNoteAuthor] = useState('');
@@ -526,6 +534,8 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
   useEffect(() => {
     setPhotoZoom(1);
     setMediaNoteText('');
+    setLightboxShowOriginal(false);
+    setLightboxVideoOpen(false);
   }, [lightboxIndex]);
 
   useEffect(() => {
@@ -779,6 +789,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
   };
   const [deletingPostId, setDeletingPostId] = useState<string | null>(null);
   const wallImageCount = useMemo(() => wallPosts.filter((post) => Boolean(post.imageUrl)).length, [wallPosts]);
+  const wallVideoCount = useMemo(() => wallPosts.filter((post) => isVideoSource(post.imageUrl)).length, [wallPosts]);
 
   // Synchronize wall posts safely with incoming server wall props & local storage
   useEffect(() => {
@@ -2097,23 +2108,29 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                       data-cursor-text="ZOOM & NOTE"
                       className="group relative aspect-square rounded-2xl sm:rounded-3xl overflow-hidden border border-white/10 cursor-pointer shadow-lg hover:shadow-2xl hover:border-amber-400/50 transition-all duration-300 bg-neutral-900/60"
                     >
-                      {item.type === 'video' && (!item.thumbnailUrl || item.thumbnailUrl === item.url) ? (
-                        <video
-                          src={item.url}
-                          muted
-                          playsInline
-                          preload="metadata"
-                          onLoadedMetadata={(event) => { event.currentTarget.currentTime = 0.1; }}
-                          className="w-full h-full object-cover group-hover:scale-115 group-active:scale-125 transition-transform duration-700 ease-out"
-                        />
-                      ) : (
-                        <LazyImage
-                          src={item.type === 'video' ? item.thumbnailUrl! : (item.thumbnailUrl || item.url)}
-                          alt={publicMediaCaption(item.caption) || (item.type === 'video' ? 'Video preview' : 'Memory snapshot')}
-                          containerClassName="w-full h-full"
-                          className="w-full h-full object-cover group-hover:scale-115 group-active:scale-125 transition-transform duration-700 ease-out"
-                        />
-                      )}
+                      {(() => {
+                        // Tiles only ever show an image: a video tile uses its poster
+                        // frame (or preview) and never requests video bytes. The video
+                        // loads only when someone opens it.
+                        const tileImage = item.thumbnailUrl && item.thumbnailUrl !== item.url
+                          ? item.thumbnailUrl
+                          : (item.previewUrl || (item.type === 'image' ? item.url : undefined));
+                        if (tileImage) {
+                          return (
+                            <LazyImage
+                              src={tileImage}
+                              alt={publicMediaCaption(item.caption) || (item.type === 'video' ? 'Video preview' : 'Memory snapshot')}
+                              containerClassName="w-full h-full"
+                              className="w-full h-full object-cover group-hover:scale-115 group-active:scale-125 transition-transform duration-700 ease-out"
+                            />
+                          );
+                        }
+                        return (
+                          <div className="w-full h-full flex items-center justify-center bg-neutral-900">
+                            <Play className="w-8 h-8 text-amber-400/80" />
+                          </div>
+                        );
+                      })()}
                       
                       {/* Top badge indicators: Notes count & Category tag */}
                       <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between z-10 pointer-events-none">
@@ -2294,12 +2311,43 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
 
                             {post.imageUrl && (
                               <div className="w-full aspect-video rounded-xl overflow-hidden border border-current/10 my-2">
-                                <LazyImage
-                                  src={post.imageUrl}
-                                  alt={post.authorName}
-                                  containerClassName="w-full h-full"
-                                  className="w-full h-full object-cover"
-                                />
+                                {isVideoSource(post.imageUrl) ? (
+                                  wallVideoOpenId === post.id ? (
+                                    <video
+                                      src={post.imageUrl}
+                                      controls
+                                      autoPlay
+                                      playsInline
+                                      preload="metadata"
+                                      aria-label={`Memory Note video from ${post.authorName}`}
+                                      className="w-full h-full object-cover bg-black"
+                                      onClick={(event) => event.stopPropagation()}
+                                    />
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={(event) => { event.stopPropagation(); setWallVideoOpenId(post.id); }}
+                                      className="relative w-full h-full bg-black cursor-pointer"
+                                      aria-label={`Play the video note from ${post.authorName}`}
+                                    >
+                                      {post.previewUrl ? (
+                                        <img src={post.previewUrl} alt="" className="w-full h-full object-cover" />
+                                      ) : null}
+                                      <span className="absolute inset-0 flex items-center justify-center bg-black/25">
+                                        <span className="w-12 h-12 rounded-full bg-amber-400 text-neutral-950 flex items-center justify-center shadow-lg">
+                                          <Play className="w-5 h-5 fill-current" />
+                                        </span>
+                                      </span>
+                                    </button>
+                                  )
+                                ) : (
+                                  <LazyImage
+                                    src={post.previewUrl || post.imageUrl}
+                                    alt={post.authorName}
+                                    containerClassName="w-full h-full"
+                                    className="w-full h-full object-cover"
+                                  />
+                                )}
                               </div>
                             )}
 
@@ -2784,18 +2832,55 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
 
                 {/* Photo with dynamic zoom transform */}
                 <div className="w-full h-full flex items-center justify-center overflow-auto p-2">
-                  {activeItem.type === 'video' || /^data:video\//i.test(activeItem.url) || /\.(mp4|webm|mov)(?:[?#]|$)/i.test(activeItem.url) ? (
-                    <video src={activeItem.url} controls playsInline preload="metadata" className="max-h-[60vh] max-w-full object-contain rounded-xl" />
-                  ) : (
-                    <motion.img
-                      src={activeItem.url}
-                      alt={publicMediaCaption(activeItem.caption)}
-                      animate={{ scale: photoZoom }}
-                      transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-                      className="max-h-[60vh] max-w-full object-contain rounded-xl select-none cursor-zoom-in"
-                      onClick={() => setPhotoZoom((z) => (z > 1.2 ? 1 : 1.8))}
-                    />
-                  )}
+                  {(() => {
+                    const isVideo = activeItem.type === 'video' || /^data:video\//i.test(activeItem.url) || /\.(mp4|webm|mov)(?:[?#]|$)/i.test(activeItem.url);
+                    const poster = activeItem.previewUrl || (activeItem.thumbnailUrl && activeItem.thumbnailUrl !== activeItem.url ? activeItem.thumbnailUrl : undefined);
+                    if (isVideo) {
+                      return lightboxVideoOpen ? (
+                        <video src={activeItem.url} controls playsInline autoPlay preload="metadata" className="max-h-[60vh] max-w-full object-contain rounded-xl" />
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setLightboxVideoOpen(true)}
+                          className="relative max-h-[60vh] max-w-full rounded-xl overflow-hidden cursor-pointer group bg-black"
+                          title="Play this video"
+                        >
+                          {poster ? (
+                            <img src={poster} alt={publicMediaCaption(activeItem.caption) || 'Video poster'} className="max-h-[60vh] max-w-full object-contain" />
+                          ) : (
+                            <div className="w-[60vh] h-[34vh] flex items-center justify-center bg-neutral-900" />
+                          )}
+                          <span className="absolute inset-0 flex items-center justify-center bg-black/25 group-hover:bg-black/35 transition-colors">
+                            <span className="w-16 h-16 rounded-full bg-amber-400 text-neutral-950 flex items-center justify-center shadow-xl">
+                              <Play className="w-7 h-7 fill-current" />
+                            </span>
+                          </span>
+                        </button>
+                      );
+                    }
+                    return (
+                      <>
+                        <motion.img
+                          src={lightboxShowOriginal ? activeItem.url : (activeItem.previewUrl || activeItem.url)}
+                          alt={publicMediaCaption(activeItem.caption)}
+                          animate={{ scale: photoZoom }}
+                          transition={{ type: 'spring', stiffness: 300, damping: 25 }}
+                          className="max-h-[60vh] max-w-full object-contain rounded-xl select-none cursor-zoom-in"
+                          onClick={() => setPhotoZoom((z) => (z > 1.2 ? 1 : 1.8))}
+                        />
+                        {activeItem.previewUrl && activeItem.previewUrl !== activeItem.url && (
+                          <button
+                            type="button"
+                            onClick={() => setLightboxShowOriginal((v) => !v)}
+                            className="absolute bottom-14 right-4 z-20 px-3 py-1.5 rounded-full bg-neutral-950/85 border border-white/20 text-[11px] font-mono text-white hover:bg-neutral-900 cursor-pointer"
+                            title={lightboxShowOriginal ? 'Back to the faster preview' : 'Load the full-resolution original'}
+                          >
+                            {lightboxShowOriginal ? 'Preview' : 'View original'}
+                          </button>
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
 
                 {/* Bottom Photo Metadata */}
@@ -3136,38 +3221,42 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                 />
               </div>
 
-              {/* Optional Memory Note photo — image only, max five across this archive wall. */}
+              {/* Optional Memory Note photo or video, each with its own allowance. */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-3">
-                  <label className="block text-[11px] font-mono uppercase tracking-wider opacity-70">Optional Photo</label>
-                  <span className="text-[10px] font-mono opacity-60">{Math.min(wallImageCount, MEMORY_NOTE_IMAGE_LIMIT)}/{MEMORY_NOTE_IMAGE_LIMIT} used</span>
+                  <label className="block text-[11px] font-mono uppercase tracking-wider opacity-70">Optional Photo or Video</label>
+                  <span className="text-[10px] font-mono opacity-60">{Math.min(wallImageCount, MEMORY_NOTE_IMAGE_LIMIT)}/{MEMORY_NOTE_IMAGE_LIMIT} photos · {Math.min(wallVideoCount, MEMORY_NOTE_VIDEO_LIMIT)}/{MEMORY_NOTE_VIDEO_LIMIT} videos</span>
                 </div>
-                {wallImageCount >= MEMORY_NOTE_IMAGE_LIMIT && !newNoteImageUrl ? (
+                {wallImageCount >= MEMORY_NOTE_IMAGE_LIMIT && wallVideoCount >= MEMORY_NOTE_VIDEO_LIMIT && !newNoteImageUrl ? (
                   <div className="rounded-xl border border-amber-400/25 bg-amber-400/10 px-3 py-2.5 text-[11px] leading-relaxed">
-                    This Memory Wall already has {MEMORY_NOTE_IMAGE_LIMIT} image attachments. You can still post a text-only Memory Note.
+                    This Memory Wall already has {MEMORY_NOTE_IMAGE_LIMIT} photos and {MEMORY_NOTE_VIDEO_LIMIT} videos. You can still post a text-only Memory Note.
                   </div>
                 ) : (
                   <MediaUploader
                     value={newNoteImageUrl}
                     onChange={(url, type) => {
-                      if (type === 'video') {
-                        setNewNoteError('Memory Notes accept images only. Videos are not allowed.');
+                      if (type === 'video' && wallVideoCount >= MEMORY_NOTE_VIDEO_LIMIT) {
+                        setNewNoteError(`This Memory Wall already has ${MEMORY_NOTE_VIDEO_LIMIT} videos. You can still post a note with a photo or text only.`);
+                        return;
+                      }
+                      if (type !== 'video' && wallImageCount >= MEMORY_NOTE_IMAGE_LIMIT) {
+                        setNewNoteError(`This Memory Wall already has ${MEMORY_NOTE_IMAGE_LIMIT} photos. You can still post a note with a video or text only.`);
                         return;
                       }
                       setNewNoteImageUrl(url);
                       setNewNoteError(null);
                     }}
                     onClear={() => setNewNoteImageUrl('')}
-                    acceptMode="image"
-                    label="Memory Note photo"
-                    placeholder="Paste a direct image URL or choose an image"
+                    acceptMode="image-video"
+                    label="Memory Note photo or video"
+                    placeholder="Paste a direct photo or video URL, or choose a file"
                     compact
                     directUpload={{ archiveId: archive.id, token: ownerToken, autoRegister: false }}
                     uploadPurpose="wall"
                     onBusyChange={setIsUploadingNoteImage}
                   />
                 )}
-                <p className="text-[10px] opacity-60">Images only. Videos stay available in Journey and Media Vault under their separate limits.</p>
+                <p className="text-[10px] opacity-60">Photos up to 10 MB, videos up to 20 MB. Wall videos also count toward the archive video limit.</p>
               </div>
 
               {newNoteError && (

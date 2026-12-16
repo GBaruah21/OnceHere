@@ -9,7 +9,8 @@ import {
   BookOpen,
   Layers,
   ArrowRight,
-  Maximize2
+  Maximize2,
+  Play
 } from 'lucide-react';
 import { Section, TimelineEvent, TimelineLayout, Archive } from '../../types';
 import { FontPreset } from '../../config/themes';
@@ -28,9 +29,39 @@ interface TimelineSectionViewProps {
 }
 
 const isVideoSource = (src: string) => /^data:video\//i.test(src) || /\.(mp4|webm|mov)(?:[?#]|$)/i.test(src);
-const TimelineMedia = ({ src, alt, containerClassName, className }: { src: string; alt: string; containerClassName?: string; className?: string }) => isVideoSource(src)
-  ? <div className={containerClassName}><video src={src} aria-label={alt} playsInline controls preload="metadata" className={className} onClick={(event) => event.stopPropagation()} /></div>
-  : <LazyImage src={src} alt={alt} containerClassName={containerClassName} className={className} />;
+// Media inside a milestone. Photos use the medium preview, and a video shows its
+// poster frame until someone presses play, so browsing a Journey never pulls
+// video bytes.
+const TimelineMedia = ({ src, previewUrl, alt, containerClassName, className }: { src: string; previewUrl?: string; alt: string; containerClassName?: string; className?: string }) => {
+  const [playing, setPlaying] = React.useState(false);
+  if (isVideoSource(src)) {
+    if (playing) {
+      return (
+        <div className={containerClassName}>
+          <video src={src} aria-label={alt} playsInline controls autoPlay preload="metadata" className={className} onClick={(event) => event.stopPropagation()} />
+        </div>
+      );
+    }
+    return (
+      <div
+        className={`${containerClassName || ''} relative cursor-pointer`}
+        role="button"
+        tabIndex={0}
+        aria-label={`Play ${alt}`}
+        onClick={(event) => { event.stopPropagation(); setPlaying(true); }}
+        onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); setPlaying(true); } }}
+      >
+        {previewUrl ? <img src={previewUrl} alt={alt} className={className} /> : <div className="w-full h-full min-h-24 bg-neutral-900" />}
+        <span className="absolute inset-0 flex items-center justify-center bg-black/25">
+          <span className="w-12 h-12 rounded-full bg-amber-400 text-neutral-950 flex items-center justify-center shadow-lg">
+            <Play className="w-5 h-5 fill-current" />
+          </span>
+        </span>
+      </div>
+    );
+  }
+  return <LazyImage src={previewUrl || src} alt={alt} containerClassName={containerClassName} className={className} />;
+};
 
 const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'];
 
@@ -181,6 +212,7 @@ export const TimelineSectionView: React.FC<TimelineSectionViewProps> = ({
                         >
                           <TimelineMedia
                             src={event.mediaUrl || 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&q=80'}
+                    previewUrl={event.previewUrl}
                             alt={event.title}
                             containerClassName="absolute inset-0 w-full h-full"
                             className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
@@ -281,6 +313,7 @@ export const TimelineSectionView: React.FC<TimelineSectionViewProps> = ({
                         >
                           <TimelineMedia
                             src={event.mediaUrl || 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&q=80'}
+                    previewUrl={event.previewUrl}
                             alt={event.title}
                             containerClassName="absolute inset-0 w-full h-full"
                             className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
@@ -433,6 +466,7 @@ export const TimelineSectionView: React.FC<TimelineSectionViewProps> = ({
                 >
                   <TimelineMedia
                     src={event.mediaUrl || 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&q=80'}
+                    previewUrl={event.previewUrl}
                     alt={event.title}
                     containerClassName="absolute inset-0 w-full h-full"
                     className="w-full h-full object-cover group-hover:scale-106 transition-transform duration-500"
@@ -625,6 +659,7 @@ export const TimelineSectionView: React.FC<TimelineSectionViewProps> = ({
                       <div className="aspect-[4/3] rounded-xl overflow-hidden bg-neutral-900 relative">
                         <TimelineMedia
                           src={event.mediaUrl || 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&q=80'}
+                    previewUrl={event.previewUrl}
                           alt={event.title}
                           containerClassName="absolute inset-0 w-full h-full"
                           className="w-full h-full object-cover group-hover:scale-106 transition-transform duration-500"

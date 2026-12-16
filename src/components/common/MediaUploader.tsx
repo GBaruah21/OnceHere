@@ -19,6 +19,8 @@ import {
   compressImageForUpload,
   PORTRAIT_COMPRESSION_PROFILE,
   createImageThumbnail,
+  createImagePreview,
+  createVideoPoster,
   IMAGE_SOURCE_LIMIT_BYTES,
   VIDEO_SOURCE_LIMIT_BYTES
 } from '../../lib/imageCompression';
@@ -307,6 +309,8 @@ export interface MediaUploaderProps {
     contentType?: string;
     thumbnailUrl?: string;
     thumbnailStorageKey?: string;
+    previewUrl?: string;
+    previewStorageKey?: string;
   }) => void;
   onClear?: () => void;
   acceptMode?: 'image' | 'image-video';
@@ -450,27 +454,51 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
       completedUploadRef.current = { file, authorized };
     }
 
-    // Best-effort small grid thumbnail for photos in the Media Vault. If any step
-    // fails the photo is still saved and the grid just uses the full image.
-    if (uploadPurpose === 'vault' && file.type.startsWith('image/') && !(authorized as any).thumbnailUrl) {
+    // Best-effort derived objects, each uploaded through the same signed path as
+    // the original. A failure here never blocks the upload itself.
+    //   preview: what visitors actually see (lightbox and in-page photos)
+    //   poster:  one frame of a video, so a page view never fetches video bytes
+    //   thumb:   the small grid tile for Media Vault photos
+    const uploadDerived = async (derived: File | null) => {
+      if (!derived) return null;
       try {
-        const thumb = await createImageThumbnail(file);
+        const derivedAuth = await fetch(`/api/archives/${directUpload.archiveId}/media/upload-url`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${directUpload.token || ''}` },
+          body: JSON.stringify({ fileName: derived.name, contentType: derived.type, size: derived.size, purpose: uploadPurpose })
+        });
+        const derivedBody = await derivedAuth.json().catch(() => ({}));
+        if (!derivedAuth.ok || !derivedBody.uploadUrl || !derivedBody.url) return null;
+        const up = await uploadBytes(derivedBody.uploadUrl, derived, { 'Content-Type': derived.type }, directUploadTimeoutMs(derived), () => {});
+        if (up.status < 200 || up.status >= 300) return null;
+        return { url: derivedBody.url as string, storageKey: (derivedBody.storageKey || derivedBody.key) as string | undefined };
+      } catch {
+        return null;
+      }
+    };
+
+    if (file.type.startsWith('image/')) {
+      const preview = await uploadDerived(await createImagePreview(file));
+      if (preview) {
+        (authorized as any).previewUrl = preview.url;
+        (authorized as any).previewStorageKey = preview.storageKey;
+      }
+      if (uploadPurpose === 'vault' && !(authorized as any).thumbnailUrl) {
+        const thumb = await uploadDerived(await createImageThumbnail(file));
         if (thumb) {
-          const thumbAuth = await fetch(`/api/archives/${directUpload.archiveId}/media/upload-url`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${directUpload.token || ''}` },
-            body: JSON.stringify({ fileName: thumb.name, contentType: thumb.type, size: thumb.size, purpose: uploadPurpose })
-          });
-          const thumbBody = await thumbAuth.json().catch(() => ({}));
-          if (thumbAuth.ok && thumbBody.uploadUrl && thumbBody.url) {
-            const up = await uploadBytes(thumbBody.uploadUrl, thumb, { 'Content-Type': thumb.type }, directUploadTimeoutMs(thumb), () => {});
-            if (up.status >= 200 && up.status < 300) {
-              (authorized as any).thumbnailUrl = thumbBody.url;
-              (authorized as any).thumbnailStorageKey = thumbBody.storageKey || thumbBody.key;
-            }
-          }
+          (authorized as any).thumbnailUrl = thumb.url;
+          (authorized as any).thumbnailStorageKey = thumb.storageKey;
         }
-      } catch { /* keep full image as the grid image */ }
+      }
+    } else if (file.type.startsWith('video/')) {
+      const poster = await uploadDerived(await createVideoPoster(file));
+      if (poster) {
+        (authorized as any).previewUrl = poster.url;
+        (authorized as any).previewStorageKey = poster.storageKey;
+        // Existing grid and video tiles read thumbnailUrl, so keep it aligned.
+        (authorized as any).thumbnailUrl = poster.url;
+        (authorized as any).thumbnailStorageKey = poster.storageKey;
+      }
     }
 
     if (directUpload.autoRegister) {
@@ -490,7 +518,9 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
           caption: file.name,
           altText: file.name,
           thumbnailUrl: (authorized as any).thumbnailUrl,
-          thumbnailStorageKey: (authorized as any).thumbnailStorageKey
+          thumbnailStorageKey: (authorized as any).thumbnailStorageKey,
+          previewUrl: (authorized as any).previewUrl,
+          previewStorageKey: (authorized as any).previewStorageKey
         })
       });
       const registered = await registration.json().catch(() => ({}));
@@ -568,7 +598,9 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
           storageKey: completed.storageKey || completed.key,
           contentType: completed.contentType,
           thumbnailUrl: (completed as any).thumbnailUrl,
-          thumbnailStorageKey: (completed as any).thumbnailStorageKey
+          thumbnailStorageKey: (completed as any).thumbnailStorageKey,
+          previewUrl: (completed as any).previewUrl,
+          previewStorageKey: (completed as any).previewStorageKey
         });
         pendingFileRef.current = null;
       } catch (error) {

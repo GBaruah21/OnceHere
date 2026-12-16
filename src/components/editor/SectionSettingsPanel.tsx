@@ -1585,13 +1585,13 @@ export const SectionSettingsPanel: React.FC<SectionSettingsPanelProps> = ({
 
             {/* Photo Attachment for Wall Scribble */}
             <MediaUploader
-              acceptMode="image"
+              acceptMode="image-video"
               value={newWallImg}
               directUpload={{ archiveId: archive.id, token: ownerToken }}
               uploadPurpose="wall"
               onChange={(url) => setNewWallImg(url)}
-              label="Attach Photo to Scribble (Optional)"
-              placeholder="Paste image link or upload photo from device..."
+              label="Attach Photo or Video to Scribble (Optional)"
+              placeholder="Paste a photo or video link, or upload from device..."
             />
 
             <button
@@ -1683,7 +1683,11 @@ export const SectionSettingsPanel: React.FC<SectionSettingsPanelProps> = ({
                     <p className="text-neutral-300 text-xs leading-relaxed">{post.text}</p>
                     {post.imageUrl && (
                       <div className="w-20 h-16 rounded-lg overflow-hidden border border-white/10 mt-1">
-                        <img src={post.imageUrl} alt="Attached scribble" className="w-full h-full object-cover" />
+                        {/\.(mp4|webm|mov|m4v|ogv)(?:[?#]|$)/i.test(post.imageUrl) ? (
+                          <img src={post.previewUrl || ''} alt="Video note poster" className="w-full h-full object-cover bg-black" />
+                        ) : (
+                          <img src={post.previewUrl || post.imageUrl} alt="Attached scribble" className="w-full h-full object-cover" />
+                        )}
                       </div>
                     )}
                     </div>

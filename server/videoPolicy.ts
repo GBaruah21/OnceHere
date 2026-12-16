@@ -13,13 +13,14 @@ export function archiveVideoCount(archiveId: string, exceptTimelineEventId?: str
   const journeyVideos = db.getTimelineEvents(archiveId)
     .filter((event) => event.id !== exceptTimelineEventId && isVideoUrl(event.mediaUrl))
     .length;
-  return vaultVideos + journeyVideos;
+  const wallVideos = db.getWallPosts(archiveId, true).filter((post) => isVideoUrl(post.imageUrl)).length;
+  return vaultVideos + journeyVideos + wallVideos;
 }
 
 function rejectIfAtLimit(archiveId: string, res: Response, exceptTimelineEventId?: string) {
   if (archiveVideoCount(archiveId, exceptTimelineEventId) < R2_LIMITS.maxArchiveVideos) return false;
   res.status(413).json({
-    error: `This archive already has its maximum of ${R2_LIMITS.maxArchiveVideos} videos across Journey and Media Vault.`
+    error: `This archive already has its maximum of ${R2_LIMITS.maxArchiveVideos} videos across Media Vault, Journey and Memory Notes.`
   });
   return true;
 }
@@ -53,6 +54,12 @@ export function enforceArchiveVideoLimit(req: Request, res: Response, next: Next
 
   // Registering either an uploaded or externally hosted Vault video.
   if (req.method === 'POST' && action === 'media' && (req.body?.type === 'video' || isVideoUrl(req.body?.url))) {
+    if (rejectIfAtLimit(archiveId, res)) return;
+    return next();
+  }
+
+  // Posting a Memory Note with a video.
+  if (req.method === 'POST' && action === 'wall' && isVideoUrl(req.body?.imageUrl)) {
     if (rejectIfAtLimit(archiveId, res)) return;
     return next();
   }

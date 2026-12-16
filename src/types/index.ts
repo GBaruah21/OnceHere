@@ -129,6 +129,9 @@ export interface TimelineEvent {
   location?: string;
   icon?: string;
   mediaUrl?: string;
+  /** Small image shown by default; the original mediaUrl loads only on an explicit open. */
+  previewUrl?: string;
+  previewStorageKey?: string;
   tags: string[];
   position: number;
   isDraft: boolean;
@@ -175,6 +178,9 @@ export interface MediaItem {
   url: string;
   thumbnailUrl?: string;
   thumbnailStorageKey?: string;
+  /** Medium WebP shown by default (photos) or the poster frame (videos). */
+  previewUrl?: string;
+  previewStorageKey?: string;
   caption?: string;
   altText?: string;
   eventDate?: string;
@@ -211,6 +217,9 @@ export interface WallPost {
   authorRole?: string;
   text: string;
   imageUrl?: string;
+  /** Small image or video poster shown by default. */
+  previewUrl?: string;
+  previewStorageKey?: string;
   cardStyle: WallCardStyle;
   isPinned: boolean;
   isApproved: boolean;

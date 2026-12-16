@@ -46,8 +46,9 @@ export const PLATFORM_CONFIG = {
     maxMemberPortraits: 250,
     maxTimelineAttachments: 20,
     maxTimelineVideos: 10,
-    maxArchiveVideos: 30,
+    maxArchiveVideos: 40,
     maxWallImageAttachments: 25,
+    maxWallVideos: 10,
     maxArchivePhotos: 125,
     maxMediaStorageMBPerArchive: 500,
 
