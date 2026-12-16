@@ -1173,11 +1173,75 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
   };
 
   // Submit a Memory Note only after the server confirms it. This prevents
+  // Everything that must happen only once the server has the note: show it,
+  // clear the box, celebrate. One place, so a recovered post and a first-try
+  // success behave exactly the same.
+  const acceptSavedWallNote = (savedPost: WallPost, imageUrl?: string) => {
+    if (archive.slug) localStorage.setItem(`archive_mutated_${archive.slug}`, String(Date.now()));
+    setWallPosts((prev) => [savedPost, ...prev.filter((post) => post.id !== savedPost.id)]);
+    onAddWallPost?.(savedPost);
+
+    if (!isPreviewMode) {
+      try {
+        const localKey1 = `archive_wall_${archive.id}`;
+        const existing1: WallPost[] = JSON.parse(localStorage.getItem(localKey1) || '[]');
+        localStorage.setItem(localKey1, JSON.stringify([savedPost, ...existing1.filter((p) => p.id !== savedPost.id)]));
+        if (archive.slug) {
+          const localKey2 = `archive_wall_${archive.slug}`;
+          const existing2: WallPost[] = JSON.parse(localStorage.getItem(localKey2) || '[]');
+          localStorage.setItem(localKey2, JSON.stringify([savedPost, ...existing2.filter((p) => p.id !== savedPost.id)]));
+        }
+      } catch (storageError) {
+        console.warn('Could not cache Memory Note locally:', storageError);
+      }
+    }
+
+    setIsAddingNote(false);
+    setJustAddedNoteId(savedPost.id);
+    setNoteToastMessage(imageUrl ? '✨ Memory Note + photo pinned to the wall!' : '✨ Memory Note pinned to the wall!');
+    setNewNoteAuthor('');
+    setNewNoteText('');
+    setNewNoteRole('');
+    setNewNoteImageUrl('');
+    setTimeout(() => setJustAddedNoteId(null), 5000);
+    setTimeout(() => setNoteToastMessage(null), 4000);
+    setTimeout(() => {
+      const wallEl = findElementInView('section-memory-wall');
+      if (wallEl) scrollElementInView(wallEl);
+    }, 150);
+    try {
+      confetti({ particleCount: 80, spread: 80, origin: { y: 0.7 } });
+    } catch {
+      // Posting never depends on the visual celebration.
+    }
+  };
+
+  // A post can reach the server and still lose its reply (dropped connection,
+  // timeout, a proxy hiccup). Before telling someone their note failed, look
+  // for it on the wall, so a retry never posts the same note twice.
+  const findSavedWallNote = async (targetIdentifier: string, text: string, author: string, imageUrl?: string): Promise<WallPost | null> => {
+    try {
+      const res = await fetch(`/api/archives/${encodeURIComponent(targetIdentifier)}`, { headers: { Accept: 'application/json' } });
+      if (!res.ok) return null;
+      const data = await res.json().catch(() => null);
+      const posts: WallPost[] = Array.isArray(data?.wall) ? data.wall : [];
+      return posts.find((post) => (post.text || '').trim() === text
+        && (post.authorName || '') === author
+        && (imageUrl ? Boolean(post.imageUrl) : !post.imageUrl)) || null;
+    } catch {
+      return null;
+    }
+  };
+
   // quota/network failures from being shown as successful notes.
   const handlePostNote = async (e: React.FormEvent) => {
     e.preventDefault();
     if (readOnly || isPostingWallNote || isUploadingNoteImage) return;
     if (!newNoteText.trim()) return;
+    if (newNoteText.length > NOTE_CHAR_LIMIT) {
+      setNewNoteError(`This note is ${newNoteText.length - NOTE_CHAR_LIMIT} characters over the ${NOTE_CHAR_LIMIT} limit. Shorten it and post again.`);
+      return;
+    }
     if (newNoteImageUrl && wallImageCount >= MEMORY_NOTE_IMAGE_LIMIT) {
       setNewNoteError(`This Memory Wall already has ${MEMORY_NOTE_IMAGE_LIMIT} image attachments. You can still post a text-only Memory Note.`);
       return;
@@ -1187,11 +1251,11 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
     const role = newNoteRole.trim() || undefined;
     const text = newNoteText.trim();
     const imageUrl = newNoteImageUrl.trim() || undefined;
+    const targetIdentifier = archive.id || archive.slug;
     setIsPostingWallNote(true);
     setNewNoteError(null);
 
     try {
-      const targetIdentifier = archive.id || archive.slug;
       const res = await fetch(`/api/archives/${targetIdentifier}/wall`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1201,46 +1265,15 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
       if (!res.ok || !data.success || !data.post) {
         throw new Error(data.error || 'Could not pin this Memory Note. Please retry.');
       }
-
-      const savedPost: WallPost = data.post;
-      if (archive.slug) localStorage.setItem(`archive_mutated_${archive.slug}`, String(Date.now()));
-      setWallPosts((prev) => [savedPost, ...prev.filter((post) => post.id !== savedPost.id)]);
-      onAddWallPost?.(savedPost);
-
-      if (!isPreviewMode) {
-        try {
-          const localKey1 = `archive_wall_${archive.id}`;
-          const existing1: WallPost[] = JSON.parse(localStorage.getItem(localKey1) || '[]');
-          localStorage.setItem(localKey1, JSON.stringify([savedPost, ...existing1.filter((p) => p.id !== savedPost.id)]));
-          if (archive.slug) {
-            const localKey2 = `archive_wall_${archive.slug}`;
-            const existing2: WallPost[] = JSON.parse(localStorage.getItem(localKey2) || '[]');
-            localStorage.setItem(localKey2, JSON.stringify([savedPost, ...existing2.filter((p) => p.id !== savedPost.id)]));
-          }
-        } catch (storageError) {
-          console.warn('Could not cache Memory Note locally:', storageError);
-        }
-      }
-
-      setIsAddingNote(false);
-      setJustAddedNoteId(savedPost.id);
-      setNoteToastMessage(imageUrl ? '✨ Memory Note + photo pinned to the wall!' : '✨ Memory Note pinned to the wall!');
-      setNewNoteAuthor('');
-      setNewNoteText('');
-      setNewNoteRole('');
-      setNewNoteImageUrl('');
-      setTimeout(() => setJustAddedNoteId(null), 5000);
-      setTimeout(() => setNoteToastMessage(null), 4000);
-      setTimeout(() => {
-        const wallEl = findElementInView('section-memory-wall');
-        if (wallEl) scrollElementInView(wallEl);
-      }, 150);
-      try {
-        confetti({ particleCount: 80, spread: 80, origin: { y: 0.7 } });
-      } catch {
-        // Posting never depends on the visual celebration.
-      }
+      acceptSavedWallNote(data.post as WallPost, imageUrl);
     } catch (error) {
+      // Never clear what they typed: the box keeps its text and any attached
+      // photo or video, the error sits next to it, and the button stays usable.
+      const recovered = await findSavedWallNote(targetIdentifier, text, author, imageUrl);
+      if (recovered) {
+        acceptSavedWallNote(recovered, imageUrl);
+        return;
+      }
       setNewNoteError(error instanceof Error ? error.message : 'Could not pin this Memory Note. Please retry.');
     } finally {
       setIsPostingWallNote(false);
