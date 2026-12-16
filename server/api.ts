@@ -1921,7 +1921,12 @@ apiRouter.post('/archives/:id/media/:mediaId/notes', (req: Request, res: Respons
   }
 
   const cleanAuthor = (authorName && typeof authorName === 'string' && authorName.trim()) ? authorName.trim() : 'Classmate';
-  const cleanText = text.trim().substring(0, 500);
+  // Same limit as the Memory Wall note, taken from config so the counter in the
+  // note box and the server can never disagree. Reject rather than silently cut.
+  if (text.length > PLATFORM_CONFIG.limits.maxWallMessageLength) {
+    return res.status(400).json({ error: `Note cannot exceed ${PLATFORM_CONFIG.limits.maxWallMessageLength} characters.` });
+  }
+  const cleanText = text.trim();
 
   const result = db.addMediaNote(targetId, mediaId, {
     authorName: cleanAuthor,

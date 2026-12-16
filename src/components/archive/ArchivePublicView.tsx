@@ -145,6 +145,7 @@ function derivedPreviewUrl(
   return undefined;
 }
 
+const NOTE_CHAR_LIMIT = PLATFORM_CONFIG.limits.maxWallMessageLength;
 const MEMORY_NOTE_IMAGE_LIMIT = PLATFORM_CONFIG.limits.maxWallImageAttachments;
 const MEMORY_NOTE_VIDEO_LIMIT = PLATFORM_CONFIG.limits.maxWallVideos;
 const isVideoSource = (value?: string) => Boolean(value && (/^data:video\//i.test(value) || /\.(mp4|webm|mov|m4v|ogv)(?:[?#]|$)/i.test(value)));
@@ -3077,14 +3078,23 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                     rows={2}
                     value={mediaNoteText}
                     onChange={(e) => setMediaNoteText(e.target.value)}
+                    maxLength={NOTE_CHAR_LIMIT}
                     placeholder="Add an inside joke, story, or memory about this photo..."
                     className="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-amber-400 resize-none transition-colors"
                     required
                   />
+                  <div className="mt-1 flex justify-end">
+                    <span
+                      aria-live="polite"
+                      className={`text-[10px] font-mono tabular-nums ${mediaNoteText.length >= NOTE_CHAR_LIMIT ? 'text-amber-400' : 'opacity-60'}`}
+                    >
+                      {Math.max(0, NOTE_CHAR_LIMIT - mediaNoteText.length)} left
+                    </span>
+                  </div>
 
                   <button
                     type="submit"
-                    disabled={isPostingMediaNote || !mediaNoteText.trim()}
+                    disabled={isPostingMediaNote || !mediaNoteText.trim() || mediaNoteText.length > NOTE_CHAR_LIMIT}
                     className="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 disabled:opacity-40 text-neutral-950 font-bold text-xs shadow-lg shadow-amber-500/20 active:scale-98 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <PenTool className="w-3.5 h-3.5" />
@@ -3298,6 +3308,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                 <textarea
                   value={newNoteText}
                   onChange={(e) => setNewNoteText(e.target.value)}
+                  maxLength={NOTE_CHAR_LIMIT}
                   placeholder="Write your heartfelt memory, inside joke, confession, or goodbye wish..."
                   rows={4}
                   required
@@ -3307,6 +3318,16 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                       : 'bg-black/50 border-neutral-700 text-white placeholder-neutral-500 focus:border-amber-400'
                   }`}
                 />
+              </div>
+
+              {/* Always rendered, so the counter never moves the form while typing. */}
+              <div className="mt-1 flex justify-end">
+                <span
+                  aria-live="polite"
+                  className={`text-[10px] font-mono tabular-nums ${newNoteText.length >= NOTE_CHAR_LIMIT ? 'text-amber-400' : 'opacity-60'}`}
+                >
+                  {Math.max(0, NOTE_CHAR_LIMIT - newNoteText.length)} left
+                </span>
               </div>
 
               {/* Optional Memory Note photo or video, each with its own allowance. */}
@@ -3354,7 +3375,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
 
               <button
                 type="submit"
-                disabled={!newNoteText.trim() || isPostingWallNote || isUploadingNoteImage}
+                disabled={!newNoteText.trim() || newNoteText.length > NOTE_CHAR_LIMIT || isPostingWallNote || isUploadingNoteImage}
                 className="w-full py-3 rounded-xl text-xs font-bold shadow-lg active:scale-95 disabled:opacity-50 transition-all cursor-pointer flex items-center justify-center gap-2"
                 style={{
                   backgroundColor: theme.palette.accent,

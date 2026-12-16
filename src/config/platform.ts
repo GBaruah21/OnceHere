@@ -54,7 +54,7 @@ export const PLATFORM_CONFIG = {
     maxMediaStorageMBPerArchive: 500,
 
     // Interaction/security limits
-    maxWallMessageLength: 500,
+    maxWallMessageLength: 1500,
     maxFailedPinAttempts: 5,
     pinLockoutMinutes: 15,
     editorSessionHours: 2
