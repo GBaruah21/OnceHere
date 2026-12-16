@@ -217,30 +217,41 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
       };
       photo.onload = () => {
         if (layout === 'bleed') {
-          const scale = Math.max(w / photo.width, h / photo.height);
+          // The photo runs edge to edge across the top of the card and the words
+          // live on the dark panel below it, so no word can ever land on a face,
+          // whatever the picture.
+          const photoBand = Math.round(h * 0.62);
+          const scale = Math.max(w / photo.width, photoBand / photo.height);
           const dw = photo.width * scale;
           const dh = photo.height * scale;
-          context.drawImage(photo, (w - dw) / 2, (h - dh) / 2, dw, dh);
-          const veil = context.createLinearGradient(0, h * 0.34, 0, h);
-          veil.addColorStop(0, 'rgba(0, 0, 0, 0)');
-          veil.addColorStop(0.5, 'rgba(0, 0, 0, 0.58)');
-          veil.addColorStop(1, 'rgba(0, 0, 0, 0.94)');
-          context.fillStyle = veil;
-          context.fillRect(0, 0, w, h);
+          context.drawImage(photo, (w - dw) / 2, 0, dw, dh);
+          // fade the bottom of the photo into the panel so the join is soft
+          const fade = context.createLinearGradient(0, photoBand - 240, 0, photoBand);
+          fade.addColorStop(0, 'rgba(8, 10, 16, 0)');
+          fade.addColorStop(1, 'rgba(8, 10, 16, 1)');
+          context.fillStyle = fade;
+          context.fillRect(0, photoBand - 240, w, 240);
+          if (!vintage) {
+            const panel = context.createLinearGradient(0, photoBand, 0, h);
+            panel.addColorStop(0, '#0b0d15');
+            panel.addColorStop(1, '#070910');
+            context.fillStyle = panel;
+            context.fillRect(0, photoBand, w, h - photoBand);
+          }
           context.textAlign = 'center';
           context.font = 'bold 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-          context.fillStyle = 'rgba(255, 255, 255, 0.82)';
+          context.fillStyle = vintage ? 'rgba(68, 64, 60, 0.9)' : 'rgba(255, 255, 255, 0.82)';
           context.fillText(orgLine, w / 2, 300);
           context.font = 'bold 68px Georgia, "Times New Roman", serif';
-          context.fillStyle = '#ffffff';
-          drawLines(wrapLines(archive.title, w - margin * 2, 2, 'bold 68px Georgia, "Times New Roman", serif'), w / 2, 1300, 78);
+          context.fillStyle = ink;
+          drawLines(wrapLines(archive.title, w - margin * 2, 2, 'bold 68px Georgia, "Times New Roman", serif'), w / 2, photoBand + 130, 78);
           context.font = 'italic 34px Georgia, "Times New Roman", serif';
-          context.fillStyle = 'rgba(255, 255, 255, 0.9)';
-          drawLines(wrapLines(`"${caption}"`, w - margin * 2 - 60, 3, 'italic 34px Georgia, "Times New Roman", serif'), w / 2, 1420, 44);
+          context.fillStyle = vintage ? 'rgba(68, 64, 60, 0.85)' : 'rgba(226, 232, 240, 0.85)';
+          drawLines(wrapLines(`"${caption}"`, w - margin * 2 - 60, 2, 'italic 34px Georgia, "Times New Roman", serif'), w / 2, photoBand + 260, 44);
           if (address) {
             context.font = '500 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-            context.fillStyle = 'rgba(255, 255, 255, 0.55)';
-            context.fillText(address, w / 2, 1560);
+            context.fillStyle = vintage ? 'rgba(68, 64, 60, 0.6)' : 'rgba(226, 232, 240, 0.5)';
+            context.fillText(address, w / 2, photoBand + 350);
           }
           finish();
           return;
