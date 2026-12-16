@@ -25,7 +25,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onCreateClick, onViewD
   ];
 
   return (
-    <section className="relative pt-9 pb-16 sm:pt-12 sm:pb-20 lg:pt-20 lg:pb-32 overflow-hidden">
+    <section className="relative pt-6 pb-12 sm:pt-10 sm:pb-16 lg:pt-14 lg:pb-20 overflow-hidden">
       
       {/* Background ambient lighting & subtle grain */}
       <div className="absolute inset-0 pointer-events-none">
@@ -41,7 +41,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onCreateClick, onViewD
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-          className="flex justify-center mb-8"
+          className="flex justify-center mb-6 sm:mb-7"
         >
           <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-white/[0.04] border border-amber-500/20 text-neutral-300 text-xs sm:text-sm shadow-inner backdrop-blur-md">
             <span className="flex h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
@@ -57,7 +57,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onCreateClick, onViewD
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 1.2, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-          className="text-center max-w-4xl mx-auto space-y-6"
+          className="text-center max-w-4xl mx-auto space-y-5"
         >
           <h1 className="text-[2.7rem] sm:text-6xl lg:text-7xl font-bold font-serif tracking-tight text-white leading-[1.06]">
             {PLATFORM_CONFIG.tagline}
@@ -111,7 +111,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onCreateClick, onViewD
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 1.25, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-14 lg:mt-20 max-w-5xl mx-auto"
+          className="mt-8 sm:mt-10 lg:mt-12 max-w-5xl mx-auto"
         >
           <div className="relative rounded-2xl sm:rounded-3xl p-1 bg-gradient-to-b from-white/20 via-white/5 to-transparent shadow-2xl shadow-black/80">
             
