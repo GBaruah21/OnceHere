@@ -9,6 +9,12 @@ interface LazyImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   aspectRatio?: 'square' | 'video' | 'portrait' | 'auto' | string;
   fallbackSrc?: string;
   showSkeleton?: boolean;
+  /**
+   * Optional higher-resolution source. The small `src` paints first, then this
+   * one replaces it once it has fully downloaded, so a tile never sits empty
+   * and never blocks first paint on the large file.
+   */
+  hiSrc?: string;
 }
 
 export const LazyImage: React.FC<LazyImageProps> = ({
@@ -19,6 +25,7 @@ export const LazyImage: React.FC<LazyImageProps> = ({
   aspectRatio,
   fallbackSrc,
   showSkeleton = true,
+  hiSrc,
   ...props
 }) => {
   const [isLoaded, setIsLoaded] = useState(false);
@@ -26,6 +33,7 @@ export const LazyImage: React.FC<LazyImageProps> = ({
   const [currentSrc, setCurrentSrc] = useState<string>(src || fallbackSrc || '');
   const [triedFallback, setTriedFallback] = useState(false);
   const [retriedMediaRoute, setRetriedMediaRoute] = useState(false);
+  const [hiReady, setHiReady] = useState(false);
   const imgRef = useRef<HTMLImageElement | null>(null);
 
   useEffect(() => {
@@ -34,7 +42,21 @@ export const LazyImage: React.FC<LazyImageProps> = ({
     setHasError(false);
     setTriedFallback(false);
     setRetriedMediaRoute(false);
+    setHiReady(false);
   }, [src, fallbackSrc]);
+
+  // Upgrade to the larger source only after it has arrived in full, so the
+  // small one is always what a visitor sees first.
+  useEffect(() => {
+    if (!hiSrc || hiSrc === src) return;
+    let cancelled = false;
+    const preload = new Image();
+    preload.decoding = 'async';
+    preload.onload = () => { if (!cancelled) setHiReady(true); };
+    preload.onerror = () => { if (!cancelled) setHiReady(false); };
+    preload.src = hiSrc;
+    return () => { cancelled = true; };
+  }, [hiSrc, src]);
 
   // Check if image is already cached/complete on mount
   useEffect(() => {
@@ -92,7 +114,7 @@ export const LazyImage: React.FC<LazyImageProps> = ({
         <img
           {...props}
           ref={imgRef}
-          src={currentSrc}
+          src={hiReady && hiSrc ? hiSrc : currentSrc}
           alt={alt}
           loading="lazy"
           decoding="async"

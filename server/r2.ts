@@ -166,6 +166,29 @@ export async function verifyObject(key: string, expectedType: string, expectedSi
   return result;
 }
 
+const objectExistsCache = new Map<string, { exists: boolean; checkedAt: number }>();
+const OBJECT_EXISTS_TTL_MS = 10 * 60 * 1000;
+
+/**
+ * Whether an object is really in the bucket. Used only to decide whether a
+ * derived preview (written by the backfill) can be served; misses fall back to
+ * the original object, so a wrong answer is never a broken tile.
+ */
+export async function objectExists(key: string): Promise<boolean> {
+  const cached = objectExistsCache.get(key);
+  if (cached && Date.now() - cached.checkedAt < OBJECT_EXISTS_TTL_MS) return cached.exists;
+  if (!isR2Configured()) return false;
+  let exists = false;
+  try {
+    await inspectObject(key);
+    exists = true;
+  } catch {
+    exists = false;
+  }
+  objectExistsCache.set(key, { exists, checkedAt: Date.now() });
+  return exists;
+}
+
 export async function inspectObject(key: string) {
   return client().send(new HeadObjectCommand({ Bucket: bucketName(), Key: key }));
 }

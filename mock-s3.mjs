@@ -20,6 +20,9 @@ const server = http.createServer((req, res) => {
     }
     if (!key) { res.writeHead(400); return res.end(); }
     if (req.method === 'PUT') { objects.set(key, {body, contentType: req.headers['content-type']||'application/octet-stream'}); res.writeHead(200, {ETag: '"mock"'}); return res.end(); }
+    const STRICT = process.env.MOCK_S3_STRICT === '1';
+    if (req.method === 'HEAD' && STRICT && !objects.has(key)) { res.writeHead(404); return res.end(); }
+    if (req.method === 'GET' && STRICT && !objects.has(key)) { res.writeHead(404); return res.end(); }
     if (req.method === 'HEAD') { const o = objects.get(key) || {body: PIXEL, contentType: 'image/gif'}; res.writeHead(200, {'Content-Length': o.body.length, 'Content-Type': o.contentType, 'Cache-Control': 'public, max-age=86400'}); return res.end(); }
     if (req.method === 'GET') { const o = objects.get(key) || {body: PIXEL, contentType: 'image/gif'}; res.writeHead(200, {'Content-Type': o.contentType, 'Cache-Control': 'public, max-age=86400'}); return res.end(o.body); }
     if (req.method === 'DELETE') {

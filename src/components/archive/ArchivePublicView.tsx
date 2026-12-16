@@ -80,6 +80,38 @@ import confetti from 'canvas-confetti';
 // render a very large first page.
 const COLLECTION_PAGE_SIZE = 12;
 // Single source of truth for the wall allowances (the server enforces the same numbers).
+// Older media has no stored previewUrl: the backfill wrote a preview object
+// next to the original (and a poster for videos), so derive that address.
+// A video tile shows its poster frame. When no poster exists yet (or the
+// derived one is missing) it falls back to the play card, which looks
+// intentional rather than broken.
+const VideoTilePoster: React.FC<{ poster?: string; alt: string; hiSrc?: string }> = ({ poster, alt, hiSrc }) => {
+  const [failed, setFailed] = React.useState(false);
+  if (!poster || failed) {
+    return (
+      <div className="w-full h-full flex items-center justify-center bg-neutral-900">
+        <Play className="w-8 h-8 text-amber-400/80" />
+      </div>
+    );
+  }
+  return (
+    <LazyImage
+      src={poster}
+      hiSrc={hiSrc}
+      alt={alt}
+      containerClassName="w-full h-full"
+      className="w-full h-full object-cover group-hover:scale-115 group-active:scale-125 transition-transform duration-700 ease-out"
+      onError={() => setFailed(true)}
+    />
+  );
+};
+
+function derivedPreviewUrl(url: string | undefined, kind: 'preview' | 'poster'): string | undefined {
+  if (!url) return undefined;
+  const match = url.match(/^(.*\/media-object\/[a-zA-Z0-9._-]+)$/);
+  return match ? `${match[1]}.${kind}.webp` : undefined;
+}
+
 const MEMORY_NOTE_IMAGE_LIMIT = PLATFORM_CONFIG.limits.maxWallImageAttachments;
 const MEMORY_NOTE_VIDEO_LIMIT = PLATFORM_CONFIG.limits.maxWallVideos;
 const isVideoSource = (value?: string) => Boolean(value && (/^data:video\//i.test(value) || /\.(mp4|webm|mov|m4v|ogv)(?:[?#]|$)/i.test(value)));
@@ -2112,14 +2144,27 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                         // Tiles only ever show an image: a video tile uses its poster
                         // frame (or preview) and never requests video bytes. The video
                         // loads only when someone opens it.
-                        const tileImage = item.thumbnailUrl && item.thumbnailUrl !== item.url
+                        // The small thumbnail paints first; the 1280px preview
+                        // replaces it only once it has fully arrived.
+                        const tileThumb = item.thumbnailUrl && item.thumbnailUrl !== item.url
                           ? item.thumbnailUrl
-                          : (item.previewUrl || (item.type === 'image' ? item.url : undefined));
+                          : undefined;
+                        const tileLarge = item.previewUrl && item.previewUrl !== item.url
+                          ? item.previewUrl
+                          : (item.type === 'video'
+                            ? derivedPreviewUrl(item.url, 'poster')
+                            : derivedPreviewUrl(item.url, 'preview'));
+                        const tileImage = tileThumb || tileLarge || (item.type === 'image' ? item.url : undefined);
+                        const tileAlt = publicMediaCaption(item.caption) || (item.type === 'video' ? 'Video preview' : 'Memory snapshot');
+                        if (item.type === 'video') {
+                          return <VideoTilePoster poster={tileImage} alt={tileAlt} />;
+                        }
                         if (tileImage) {
                           return (
                             <LazyImage
                               src={tileImage}
-                              alt={publicMediaCaption(item.caption) || (item.type === 'video' ? 'Video preview' : 'Memory snapshot')}
+                              hiSrc={tileThumb && tileLarge ? tileLarge : undefined}
+                              alt={tileAlt}
                               containerClassName="w-full h-full"
                               className="w-full h-full object-cover group-hover:scale-115 group-active:scale-125 transition-transform duration-700 ease-out"
                             />

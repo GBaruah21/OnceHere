@@ -27,20 +27,7 @@ import { sanitizeSlug, validateSlug } from '../src/lib/tenant.js';
 import { evaluatePin } from '../src/lib/security.js';
 import { PLATFORM_CONFIG } from '../src/config/platform.js';
 
-import {
-  R2_LIMITS,
-  createObjectKey,
-  createDownloadUrl,
-  createUploadUrl,
-  checkStorageConnection,
-  inspectObject,
-  deleteObject,
-  isR2Configured,
-  publicObjectUrl,
-  validateUpload,
-  verifyObject,
-  getArchiveStorageUsage
-} from './r2.js';
+import { R2_LIMITS, createObjectKey, createDownloadUrl, createUploadUrl, checkStorageConnection, inspectObject, deleteObject, isR2Configured, publicObjectUrl, validateUpload, verifyObject, getArchiveStorageUsage, objectExists } from './r2.js';
 import { mediaCdnStatus, publicMediaCdnUrl, rewritePublicMediaUrls } from './mediaCdn.js';
 import { photoQuotaError } from './photoPolicy';
 
@@ -1693,7 +1680,14 @@ apiRouter.get('/archives/:id/media-object/:fileName', async (req: Request, res: 
   if (archive.visibility === 'private' && auth.archiveId !== id && !adminPreviewMediaAccess) {
     return res.status(401).json({ error: 'Viewer access is required.' });
   }
-  const requestedStorageKey = `archives/${id}/${fileName}`;
+  // A derived preview or poster written by the backfill lives next to its
+  // original under a suffix. The base object is what the archive record points
+  // at, so the reference check runs against the base and the derived object is
+  // served only when it really exists.
+  const derivedMatch = fileName.match(/^(.*)\.(preview|poster)\.webp$/i);
+  const baseFileName = derivedMatch ? derivedMatch[1] : fileName;
+  const derivedKey = derivedMatch ? `archives/${id}/${fileName}` : null;
+  const requestedStorageKey = `archives/${id}/${baseFileName}`;
   // Older direct uploads stored the same-origin media URL but lost the parallel
   // storageKey because the authorization response called it `key`. Accept that
   // exact URL as a repair path so existing broken cards begin working too.
@@ -1710,11 +1704,21 @@ apiRouter.get('/archives/:id/media-object/:fileName', async (req: Request, res: 
     db.getMembers(id).some((entry) => entry.imageUrl === requestedUrl) ||
     db.getWallPosts(id).some((entry) => entry.imageUrl === requestedUrl);
   if (!item && !referencedByArchiveContent) return res.status(404).json({ error: 'Media not found.' });
+
+  // Serve the derived preview/poster when the backfill wrote one; otherwise say
+  // so plainly so the client can fall back to its own placeholder.
+  let serveFileName = baseFileName;
+  let serveKey = requestedStorageKey;
+  if (derivedKey) {
+    if (!(await objectExists(derivedKey))) return res.status(404).json({ error: 'Preview not found.' });
+    serveFileName = fileName;
+    serveKey = derivedKey;
+  }
   try {
     // Public, deployed archives can use a stable Cloudflare media URL. The
     // Worker fetches this endpoint back with a shared origin header, so private
     // and draft authorization remains enforced here instead of at the CDN.
-    const cdnUrl = publicMediaCdnUrl(archive, fileName, req.header('x-oncehere-cdn-origin'));
+    const cdnUrl = publicMediaCdnUrl(archive, serveFileName, req.header('x-oncehere-cdn-origin'));
     if (cdnUrl) {
       res.setHeader('Cache-Control', 'public, max-age=300');
       res.setHeader('Referrer-Policy', 'no-referrer');
@@ -1729,7 +1733,7 @@ apiRouter.get('/archives/:id/media-object/:fileName', async (req: Request, res: 
     // When on, public archives get an hour-stable signed URL (valid for 2+ more
     // hours) so browsers can reuse downloaded media. Default behavior is unchanged.
     const longCache = isPublic && process.env.MEDIA_LONG_CACHE === '1';
-    const downloadUrl = await createDownloadUrl(requestedStorageKey, { longLived: longCache });
+    const downloadUrl = await createDownloadUrl(serveKey, { longLived: longCache });
     res.setHeader('Cache-Control', isPublic
       ? (longCache ? 'public, max-age=3600' : 'public, max-age=240')
       : 'private, no-store');
