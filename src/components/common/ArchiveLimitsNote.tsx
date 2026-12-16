@@ -1,5 +1,5 @@
 import React from 'react';
-import { Images, Film, NotebookPen, Users, FileImage, FileVideo, HardDrive } from 'lucide-react';
+import { Images, Film, NotebookPen, Users } from 'lucide-react';
 import { PLATFORM_CONFIG } from '../../config/platform';
 
 /**
@@ -19,66 +19,47 @@ export const ArchiveLimitsPanel: React.FC<{ className?: string; tone?: 'dark' | 
     rows: Array<{ icon: React.ComponentType<{ className?: string }>; label: string; value: string; note: string }>;
   }> = [
     {
-      title: 'What you can add',
+      title: 'Photos',
       rows: [
         {
           icon: Images,
-          label: 'Photos',
-          value: `${limits.maxArchivePhotos} in total`,
-          note: 'The total for the whole archive, not per section. Photos in Media Vault, Journey and Memory Notes all count towards the same 125.'
-        },
-        {
-          icon: Film,
-          label: 'Videos in Media Vault and Journey',
-          value: `${limits.maxVaultJourneyVideos} together`,
-          note: 'One shared number for both, so you decide how many go in each.'
-        },
-        {
-          icon: NotebookPen,
-          label: 'Videos in Memory Notes',
-          value: `${limits.maxWallVideos} more`,
-          note: 'Separate from the 30 above, so the two do not compete.'
-        },
-        {
-          icon: Film,
-          label: 'Videos altogether',
-          value: `${limits.maxArchiveVideos} in total`,
-          note: 'The most one archive can hold, every section counted.'
-        },
-        {
-          icon: NotebookPen,
-          label: 'Memory Wall notes with a photo',
-          value: `${limits.maxWallImageAttachments}`,
-          note: 'Up to 25 notes can carry a photo of their own. Text-only notes have no limit.'
-        },
-        {
-          icon: Users,
-          label: 'Yearbook portraits',
-          value: `${limits.maxMemberPortraits}`,
-          note: 'Portraits live in the Yearbook and do not count towards your 125 photos.'
+          label: 'Photos in the whole archive',
+          value: `${limits.maxArchivePhotos}`,
+          note: 'One total for everything: Media Vault, Journey and the Memory Wall notes with a photo all count towards the same 125. Not 125 per section.'
         }
       ]
     },
     {
-      title: 'File sizes',
+      title: 'Videos',
       rows: [
         {
-          icon: FileImage,
-          label: 'Each photo',
-          value: `up to ${limits.maxImageSizeMB} MB`,
-          note: 'Anything bigger is resized for you before it uploads.'
+          icon: Film,
+          label: 'Videos in the whole archive',
+          value: `${limits.maxArchiveVideos}`,
+          note: 'The most one archive can hold, with every section counted.'
         },
         {
-          icon: FileVideo,
-          label: 'Each video',
-          value: `up to ${limits.maxVideoSizeMB} MB`,
-          note: 'Long clips are fine as long as the file stays under this.'
+          icon: Film,
+          label: 'Media Vault and Journey together',
+          value: `${limits.maxVaultJourneyVideos}`,
+          note: 'One shared number for both, so you decide how many go in each. There is no fixed split.'
         },
         {
-          icon: HardDrive,
-          label: 'One archive',
-          value: `up to ${limits.maxMediaStorageMBPerArchive} MB`,
-          note: 'All photos and videos in the archive added together.'
+          icon: NotebookPen,
+          label: 'Memory Notes',
+          value: `${limits.maxWallVideos} more`,
+          note: 'On top of the 30 above, so the two never compete.'
+        }
+      ]
+    },
+    {
+      title: 'People',
+      rows: [
+        {
+          icon: Users,
+          label: 'Yearbook portraits',
+          value: `${limits.maxMemberPortraits}`,
+          note: 'Portraits live in the Yearbook and are counted separately, so a big batch never eats your 125 photos.'
         }
       ]
     }

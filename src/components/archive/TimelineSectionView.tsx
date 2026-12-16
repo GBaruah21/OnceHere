@@ -28,6 +28,16 @@ interface TimelineSectionViewProps {
   archive: Archive;
 }
 
+// Older Journey videos have no stored poster. The backfill wrote one next to
+// the original, so derive that address instead of showing an empty card.
+const derivedPosterUrl = (mediaUrl: string | undefined, archiveId: string | undefined): string | undefined => {
+  if (!mediaUrl || !archiveId) return undefined;
+  const match = mediaUrl.match(/\/media\/([a-zA-Z0-9._-]+)\/([a-zA-Z0-9._-]+)$/) || mediaUrl.match(/\/media-object\/([a-zA-Z0-9._-]+)$/);
+  if (!match) return undefined;
+  const fileName = match[2] || match[1];
+  return `/api/archives/${encodeURIComponent(archiveId)}/media-object/${encodeURIComponent(fileName)}.poster.webp`;
+};
+
 const isVideoSource = (src: string) => /^data:video\//i.test(src) || /\.(mp4|webm|mov)(?:[?#]|$)/i.test(src);
 // Media inside a milestone. Photos use the medium preview, and a video shows its
 // poster frame until someone presses play, so browsing a Journey never pulls
@@ -51,7 +61,9 @@ const TimelineMedia = ({ src, previewUrl, alt, containerClassName, className }: 
         onClick={(event) => { event.stopPropagation(); setPlaying(true); }}
         onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); setPlaying(true); } }}
       >
-        {previewUrl ? <img src={previewUrl} alt={alt} className={className} /> : <div className="w-full h-full min-h-24 bg-neutral-900" />}
+        {previewUrl
+          ? <img src={previewUrl} alt={alt} className={`w-full h-full object-cover ${className || ''}`} />
+          : <div className="w-full h-full min-h-24 bg-neutral-900" />}
         <span className="absolute inset-0 flex items-center justify-center bg-black/25">
           <span className="w-12 h-12 rounded-full bg-amber-400 text-neutral-950 flex items-center justify-center shadow-lg">
             <Play className="w-5 h-5 fill-current" />
@@ -212,7 +224,7 @@ export const TimelineSectionView: React.FC<TimelineSectionViewProps> = ({
                         >
                           <TimelineMedia
                             src={event.mediaUrl || 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&q=80'}
-                    previewUrl={event.previewUrl}
+                    previewUrl={event.previewUrl || derivedPosterUrl(event.mediaUrl, event.archiveId)}
                             alt={event.title}
                             containerClassName="absolute inset-0 w-full h-full"
                             className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
@@ -313,7 +325,7 @@ export const TimelineSectionView: React.FC<TimelineSectionViewProps> = ({
                         >
                           <TimelineMedia
                             src={event.mediaUrl || 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&q=80'}
-                    previewUrl={event.previewUrl}
+                    previewUrl={event.previewUrl || derivedPosterUrl(event.mediaUrl, event.archiveId)}
                             alt={event.title}
                             containerClassName="absolute inset-0 w-full h-full"
                             className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
@@ -365,6 +377,7 @@ export const TimelineSectionView: React.FC<TimelineSectionViewProps> = ({
                         >
                           <TimelineMedia
                             src={event.mediaUrl}
+                            previewUrl={event.previewUrl || derivedPosterUrl(event.mediaUrl, event.archiveId)}
                             alt={event.title}
                             containerClassName="absolute inset-0 w-full h-full"
                             className="w-full h-full object-cover"
@@ -466,7 +479,7 @@ export const TimelineSectionView: React.FC<TimelineSectionViewProps> = ({
                 >
                   <TimelineMedia
                     src={event.mediaUrl || 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&q=80'}
-                    previewUrl={event.previewUrl}
+                    previewUrl={event.previewUrl || derivedPosterUrl(event.mediaUrl, event.archiveId)}
                     alt={event.title}
                     containerClassName="absolute inset-0 w-full h-full"
                     className="w-full h-full object-cover group-hover:scale-106 transition-transform duration-500"
@@ -561,6 +574,7 @@ export const TimelineSectionView: React.FC<TimelineSectionViewProps> = ({
                   >
                     <TimelineMedia
                       src={event.mediaUrl}
+                      previewUrl={event.previewUrl || derivedPosterUrl(event.mediaUrl, event.archiveId)}
                       alt={event.title}
                       containerClassName="absolute inset-0 w-full h-full"
                       className="w-full h-full object-cover group-hover/img:scale-106 transition-transform duration-500"
@@ -659,7 +673,7 @@ export const TimelineSectionView: React.FC<TimelineSectionViewProps> = ({
                       <div className="aspect-[4/3] rounded-xl overflow-hidden bg-neutral-900 relative">
                         <TimelineMedia
                           src={event.mediaUrl || 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&q=80'}
-                    previewUrl={event.previewUrl}
+                    previewUrl={event.previewUrl || derivedPosterUrl(event.mediaUrl, event.archiveId)}
                           alt={event.title}
                           containerClassName="absolute inset-0 w-full h-full"
                           className="w-full h-full object-cover group-hover:scale-106 transition-transform duration-500"
