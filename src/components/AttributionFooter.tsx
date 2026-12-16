@@ -8,13 +8,20 @@ import { OwnerKeySafetyModal } from './common/OwnerKeySafetyModal';
 interface AttributionFooterProps {
   themeId?: ThemeId;
   className?: string;
+  /**
+   * Whether to prefix the credit with "Created with". Default true, which is
+   * what archive pages show. The platform home page passes false, so its footer
+   * reads "OnceHere · Built by @handle": the product credit line belongs on
+   * archives, not on the product's own page.
+   */
+  showCreatedWith?: boolean;
 }
 
 /**
  * Tasteful, persistent attribution footer shared by the platform and archives.
  * It also exposes the trust/safety surfaces that users need before a wider launch.
  */
-export const AttributionFooter: React.FC<AttributionFooterProps> = ({ themeId, className = '' }) => {
+export const AttributionFooter: React.FC<AttributionFooterProps> = ({ themeId, className = '', showCreatedWith = true }) => {
   getTheme(themeId);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [contact, setContact] = useState({
@@ -104,7 +111,7 @@ export const AttributionFooter: React.FC<AttributionFooterProps> = ({ themeId, c
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className={`flex flex-wrap items-center justify-center sm:justify-start gap-x-2 gap-y-1 text-center sm:text-left ${textMutedClass}`}>
               <span>
-                {PLATFORM_CONFIG.attribution.prefix}{' '}
+                {showCreatedWith && <>{PLATFORM_CONFIG.attribution.prefix}{' '}</>}
                 <span className={textHighlightClass}>{PLATFORM_CONFIG.name}</span>
               </span>
               <span className="opacity-40 select-none">·</span>

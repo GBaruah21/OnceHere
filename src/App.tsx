@@ -514,8 +514,8 @@ export default function App() {
 
       </main>
 
-      {/* Mandatory Centralized Attribution Footer */}
-      <AttributionFooter />
+      {/* Home footer drops the "Created with" prefix; archive pages keep the full credit. */}
+      <AttributionFooter showCreatedWith={false} />
 
       {/* 5-Step Archive Creation Flow Wizard */}
       <Suspense fallback={null}><CreateArchiveFlow
