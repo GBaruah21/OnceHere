@@ -4,7 +4,7 @@ import { Archive, ThemeId } from '../types';
 import { getTheme } from '../config/themes';
 import { SessionStorage } from '../lib/security';
 import { OwnerKeySafetyModal } from './common/OwnerKeySafetyModal';
-import { ArchiveLimitsNote } from './common/ArchiveLimitsNote';
+import { ArchiveLimitsPanel } from './common/ArchiveLimitsNote';
 
 interface AttributionFooterProps {
   themeId?: ThemeId;
@@ -32,6 +32,7 @@ export const AttributionFooter: React.FC<AttributionFooterProps> = ({ themeId, c
   });
   const [ownerArchive, setOwnerArchive] = useState<Archive | null>(null);
   const [isOwnerKeySafetyOpen, setIsOwnerKeySafetyOpen] = useState(false);
+  const [isLimitsOpen, setIsLimitsOpen] = useState(false);
 
   React.useEffect(() => {
     fetch('/api/platform-settings')
@@ -132,12 +133,6 @@ export const AttributionFooter: React.FC<AttributionFooterProps> = ({ themeId, c
             </div>
 
             <div className={`flex flex-wrap items-center justify-center sm:justify-end gap-x-3.5 gap-y-1.5 ${textMutedClass}`}>
-              {!showCreatedWith && (
-                <>
-                  <ArchiveLimitsNote tone={isLight ? 'light' : 'dark'} className="mr-1" />
-                  <span className="opacity-40 select-none">·</span>
-                </>
-              )}
               {ownerArchive && (
                 <>
                   <button
@@ -195,8 +190,14 @@ export const AttributionFooter: React.FC<AttributionFooterProps> = ({ themeId, c
             </div>
           </div>
 
+          {!showCreatedWith && isLimitsOpen && (
+            <div id="platform-limits-panel" className="flex justify-center sm:justify-start">
+              <ArchiveLimitsPanel tone={isLight ? 'light' : 'dark'} className="w-full max-w-md" />
+            </div>
+          )}
+
           <nav
-            aria-label="Privacy, terms, safety, and reporting"
+            aria-label="Privacy, terms, safety, reporting, and limits"
             className={`flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-2 border-t pt-4 ${isLight ? 'border-stone-300/80' : 'border-white/10'} ${textMutedClass}`}
           >
             {legalLinks.map((link) => (
@@ -204,6 +205,17 @@ export const AttributionFooter: React.FC<AttributionFooterProps> = ({ themeId, c
                 {link.label}
               </a>
             ))}
+            {!showCreatedWith && (
+              <button
+                type="button"
+                onClick={() => setIsLimitsOpen((open) => !open)}
+                aria-expanded={isLimitsOpen}
+                aria-controls="platform-limits-panel"
+                className={`min-h-11 sm:min-h-0 inline-flex items-center underline-offset-4 hover:underline cursor-pointer ${linkHoverClass}`}
+              >
+                Limits
+              </button>
+            )}
           </nav>
         </div>
       </footer>
