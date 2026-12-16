@@ -518,7 +518,7 @@ export const CreateArchiveFlow: React.FC<CreateArchiveFlowProps> = ({
                         <div
                           key={tId}
                           onClick={() => setThemeId(tId)}
-                          className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between ${
+                          className={`min-h-16 p-3.5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between ${
                             isSelected
                               ? 'scale-[1.02] shadow-xl'
                               : 'bg-white/5 border-white/10 text-neutral-300 hover:bg-white/10'

@@ -133,14 +133,14 @@ export const PlatformNavbar: React.FC<PlatformNavbarProps> = ({
 
           <button
             onClick={onCreateClick}
-            className="px-3 py-1.5 rounded-lg text-xs font-semibold text-neutral-950 bg-amber-400 active:scale-95 transition-transform"
+            className="min-h-10 inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs font-semibold text-neutral-950 bg-amber-400 active:scale-95 transition-transform"
           >
             Create
           </button>
           
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-lg text-neutral-300 hover:text-white bg-white/5 border border-white/10"
+            className="min-h-10 min-w-10 inline-flex items-center justify-center p-2 rounded-lg text-neutral-300 hover:text-white bg-white/5 border border-white/10"
             aria-label="Toggle navigation menu"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
