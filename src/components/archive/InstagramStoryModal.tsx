@@ -248,10 +248,12 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
     const drawFooterContent = () => {
       // Subtitle / Quote
       const quoteStartY = isStory ? (photoY + photoHeight + 78) : 830;
-      ctx.font = 'italic 32px "Playfair Display", Georgia, serif';
+      // A synthesised italic double-draws the glyphs and smears letters like w
+      // into each other, so the caption asks for a face that has a real italic.
+      ctx.font = 'italic 32px Georgia, "Times New Roman", serif';
       ctx.fillStyle = quoteColor;
       const quote = `"${cardCaption.trim() || 'Every laughter, inside joke, and memory etched in stone.'}"`;
-      const quoteEndY = drawWrappedText(quote, width / 2, quoteStartY, 880, 46, 3);
+      const quoteEndY = drawWrappedText(quote, width / 2, quoteStartY, 800, 46, 3);
 
       // The archive's own address, small and quiet, so anyone who screenshots
       // the story still knows where it lives. No creator handle, no branding.
@@ -359,13 +361,20 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
   }, [mode, storyStyle, currentPhotoUrl, archive, batchYearText, cardCaption]);
 
   useEffect(() => {
-    if (isOpen) {
-      // Delay slightly to ensure canvas is attached to DOM
-      const timer = setTimeout(() => {
-        renderCardCanvas();
-      }, 50);
-      return () => clearTimeout(timer);
-    }
+    if (!isOpen) return;
+    let cancelled = false;
+    // Draw only once the fonts are settled: drawing mid-swap lays one font's
+    // glyphs over another's and the caption looks smeared.
+    const run = () => {
+      if (cancelled) return;
+      renderCardCanvas();
+    };
+    const timer = setTimeout(() => {
+      const fonts = (document as Document & { fonts?: FontFaceSet }).fonts;
+      if (fonts?.ready) fonts.ready.then(run).catch(run);
+      else run();
+    }, 50);
+    return () => { cancelled = true; clearTimeout(timer); };
   }, [isOpen, renderCardCanvas]);
 
   if (!isOpen) return null;
