@@ -25,7 +25,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onCreateClick, onViewD
   ];
 
   return (
-    <section className="relative pt-6 pb-12 sm:pt-10 sm:pb-16 lg:pt-14 lg:pb-20 overflow-hidden">
+    <section className="relative pt-5 pb-5 sm:pt-10 sm:pb-16 lg:pt-14 lg:pb-20 overflow-hidden">
       
       {/* Background ambient lighting & subtle grain */}
       <div className="absolute inset-0 pointer-events-none">
@@ -41,7 +41,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onCreateClick, onViewD
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-          className="flex justify-center mb-6 sm:mb-7"
+          className="flex justify-center mb-4 sm:mb-7"
         >
           <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-white/[0.04] border border-amber-500/20 text-neutral-300 text-xs sm:text-sm shadow-inner backdrop-blur-md">
             <span className="flex h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
@@ -57,7 +57,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onCreateClick, onViewD
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 1.2, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-          className="text-center max-w-4xl mx-auto space-y-5"
+          className="text-center max-w-4xl mx-auto space-y-3 sm:space-y-5"
         >
           <h1 className="text-[2.7rem] sm:text-6xl lg:text-7xl font-bold font-serif tracking-tight text-white leading-[1.06]">
             {PLATFORM_CONFIG.tagline}
@@ -68,11 +68,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onCreateClick, onViewD
           </p>
 
           {/* Action CTAs */}
-          <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
+          <div className="pt-3 sm:pt-4 flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-4">
             <button
               onClick={onCreateClick}
               id="hero-create-archive-btn"
-              className="w-full sm:w-auto px-8 py-4 rounded-2xl text-base font-semibold text-neutral-950 bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-300 hover:brightness-110 shadow-xl shadow-amber-500/25 active:scale-95 transition-all flex items-center justify-center gap-3 group cursor-pointer"
+              className="w-full sm:w-auto px-8 py-3.5 sm:py-4 rounded-2xl text-base font-semibold text-neutral-950 bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-300 hover:brightness-110 shadow-xl shadow-amber-500/25 active:scale-95 transition-all flex items-center justify-center gap-3 group cursor-pointer"
             >
               <span>Create Your Archive</span>
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform text-neutral-950" />
@@ -81,7 +81,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onCreateClick, onViewD
             <button
               onClick={onViewDemoClick}
               id="hero-view-demo-btn"
-              className="w-full sm:w-auto px-7 py-4 rounded-2xl text-base font-medium text-neutral-200 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 backdrop-blur-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full sm:w-auto px-7 py-3.5 sm:py-4 rounded-2xl text-base font-medium text-neutral-200 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 backdrop-blur-md transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <Film className="w-4 h-4 text-amber-400" />
               <span>Explore Demo Archive</span>
@@ -89,7 +89,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onCreateClick, onViewD
           </div>
 
           {/* Trust badges */}
-          <div className="pt-6 flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs text-neutral-400">
+          <div className="pt-2 sm:pt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 sm:gap-6 text-[11px] sm:text-xs text-neutral-400">
             <div className="flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
               <span>PIN-protected collaboration</span>
@@ -111,7 +111,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onCreateClick, onViewD
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 1.25, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-8 sm:mt-10 lg:mt-12 max-w-5xl mx-auto"
+          className="mt-4 sm:mt-10 lg:mt-12 max-w-5xl mx-auto [mask-image:linear-gradient(to_bottom,transparent_0,black_40px)] [-webkit-mask-image:linear-gradient(to_bottom,transparent_0,black_40px)] sm:[mask-image:none] sm:[-webkit-mask-image:none]"
         >
           <div className="relative rounded-2xl sm:rounded-3xl p-1 bg-gradient-to-b from-white/20 via-white/5 to-transparent shadow-2xl shadow-black/80">
             
