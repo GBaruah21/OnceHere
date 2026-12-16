@@ -55,6 +55,9 @@ export const PLATFORM_CONFIG = {
 
     // Interaction/security limits
     maxWallMessageLength: 1500,
+    // Bumped whenever the stored video posters are regenerated, so the media
+    // CDN cannot keep serving the previous frame for a day.
+    posterVersion: 2,
     maxFailedPinAttempts: 5,
     pinLockoutMinutes: 15,
     editorSessionHours: 2

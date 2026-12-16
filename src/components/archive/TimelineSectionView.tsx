@@ -15,6 +15,7 @@ import {
 import { Section, TimelineEvent, TimelineLayout, Archive } from '../../types';
 import { FontPreset } from '../../config/themes';
 import { LazyImage } from '../common/LazyImage';
+import { PLATFORM_CONFIG } from '../../config/platform';
 
 interface TimelineSectionViewProps {
   section: Section;
@@ -39,7 +40,8 @@ const derivedPosterUrl = (mediaUrl: string | undefined, archiveId: string | unde
   const match = mediaUrl.match(/\/media\/([a-zA-Z0-9._-]+)\/([a-zA-Z0-9._-]+)$/) || mediaUrl.match(/\/media-object\/([a-zA-Z0-9._-]+)$/);
   if (!match) return undefined;
   const fileName = match[2] || match[1];
-  return `/api/archives/${encodeURIComponent(archiveId)}/media-object/${encodeURIComponent(fileName)}.poster.webp`;
+  // The CDN caches a poster for a day; the version keeps a regenerated frame visible.
+  return `/api/archives/${encodeURIComponent(archiveId)}/media-object/${encodeURIComponent(fileName)}.poster.webp?v=${PLATFORM_CONFIG.limits.posterVersion}`;
 };
 // Media inside a milestone. Photos use the medium preview, and a video shows its
 // poster frame until someone presses play, so browsing a Journey never pulls

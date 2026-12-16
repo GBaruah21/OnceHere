@@ -120,6 +120,9 @@ function derivedPreviewUrl(
   item: { storageKey?: string; url?: string; thumbnailStorageKey?: string },
   kind: 'preview' | 'poster'
 ): string | undefined {
+  // A poster can be regenerated, and the CDN caches one for a day, so the
+  // address carries the poster version. Previews never change.
+  const suffix = kind === 'poster' ? `.poster.webp?v=${PLATFORM_CONFIG.limits.posterVersion}` : '.preview.webp';
   // The stored key is the reliable source: public payloads rewrite media URLs
   // to the CDN host, so the URL shape alone cannot be trusted.
   const key = item.storageKey || item.thumbnailStorageKey;
@@ -128,19 +131,19 @@ function derivedPreviewUrl(
     const fileName = parts.pop();
     const archiveId = parts.pop();
     if (fileName && archiveId) {
-      return `/api/archives/${encodeURIComponent(archiveId)}/media-object/${encodeURIComponent(fileName)}.${kind}.webp`;
+      return `/api/archives/${encodeURIComponent(archiveId)}/media-object/${encodeURIComponent(fileName)}${suffix}`;
     }
   }
   const url = item.url;
   if (!url) return undefined;
   const direct = url.match(/^(.*\/media-object\/[a-zA-Z0-9._-]+)$/);
-  if (direct) return `${direct[1]}.${kind}.webp`;
+  if (direct) return `${direct[1]}${suffix}`;
   const cdn = url.match(/^(.*\/media\/[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+)$/);
   if (cdn) {
     const segments = cdn[1].split('/');
     const fileName = segments.pop() as string;
     const archiveId = segments.pop() as string;
-    return `/api/archives/${encodeURIComponent(archiveId)}/media-object/${encodeURIComponent(fileName)}.${kind}.webp`;
+    return `/api/archives/${encodeURIComponent(archiveId)}/media-object/${encodeURIComponent(fileName)}${suffix}`;
   }
   return undefined;
 }
