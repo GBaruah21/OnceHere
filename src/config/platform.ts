@@ -41,13 +41,14 @@ export const PLATFORM_CONFIG = {
     // Section quotas. These are attachment/portrait allowances, not a single
     // combined media count. The shared archive-wide video and 500 MB storage
     // ceilings also apply.
-    maxVaultAttachments: 100,
-    maxVaultVideos: 12,
+    maxVaultAttachments: 110,
+    maxVaultVideos: 20,
     maxMemberPortraits: 250,
     maxTimelineAttachments: 20,
-    maxTimelineVideos: 6,
-    maxArchiveVideos: 18,
-    maxWallImageAttachments: 15,
+    maxTimelineVideos: 10,
+    maxArchiveVideos: 30,
+    maxWallImageAttachments: 25,
+    maxArchivePhotos: 125,
     maxMediaStorageMBPerArchive: 500,
 
     // Interaction/security limits

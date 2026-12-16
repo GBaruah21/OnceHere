@@ -42,6 +42,7 @@ import {
   getArchiveStorageUsage
 } from './r2.js';
 import { mediaCdnStatus, publicMediaCdnUrl, rewritePublicMediaUrls } from './mediaCdn.js';
+import { photoQuotaError } from './photoPolicy';
 
 export const apiRouter = express.Router();
 // Media bytes never belong in JSON. Keeping this limit small prevents stale or
@@ -1222,6 +1223,10 @@ apiRouter.post('/archives/:id/timeline', (req: Request, res: Response) => {
   if (isVideoMediaUrl(parsed.data.mediaUrl) && journeyVideoCount(id) >= R2_LIMITS.maxTimelineVideos) {
     return res.status(413).json({ error: `The Journey already has its maximum of ${R2_LIMITS.maxTimelineVideos} videos.` });
   }
+  if (parsed.data.mediaUrl && !isVideoMediaUrl(parsed.data.mediaUrl)) {
+    const photoError = photoQuotaError(id, 1);
+    if (photoError) return res.status(413).json({ error: photoError });
+  }
 
   const event: TimelineEvent = {
     id: `te-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
@@ -1331,6 +1336,10 @@ apiRouter.patch('/archives/:id/timeline/:eventId', (req: Request, res: Response)
   }
   if (mediaUrl !== undefined && isVideoMediaUrl(mediaUrl) && journeyVideoCount(id, eventId) >= R2_LIMITS.maxTimelineVideos) {
     return res.status(413).json({ error: `The Journey already has its maximum of ${R2_LIMITS.maxTimelineVideos} videos.` });
+  }
+  if (isAddingAttachment && !isVideoMediaUrl(mediaUrl)) {
+    const photoError = photoQuotaError(id, 1, eventId);
+    if (photoError) return res.status(413).json({ error: photoError });
   }
   const updates = Object.fromEntries(Object.entries({
     title, description, yearLabel, eventDate, icon, location, mediaUrl, tags, position, isDraft
@@ -1531,6 +1540,12 @@ async function checkUploadQuota(
   }
   if (purpose === 'wall' && wallPosts.filter((post) => Boolean(post.imageUrl)).length >= R2_LIMITS.maxWallImageAttachments) {
     return `This Memory Wall already has ${R2_LIMITS.maxWallImageAttachments} image attachments. You can still post a text-only Memory Note.`;
+  }
+
+  // Archive-wide photo allowance. Yearbook portraits are not part of it.
+  if (kind === 'image' && purpose !== 'portrait') {
+    const photoError = photoQuotaError(archiveId, 1);
+    if (photoError) return photoError;
   }
 
   const storedBytes = await getArchiveStorageUsage(archiveId);
@@ -1774,6 +1789,10 @@ apiRouter.post('/archives/:id/media', async (req: Request, res: Response) => {
   if (requestedVaultKind === 'video' && vaultVideoCount(id) >= R2_LIMITS.maxVaultVideos) {
     return res.status(413).json({ error: `The Media Vault already has its maximum of ${R2_LIMITS.maxVaultVideos} videos.` });
   }
+  if (requestedVaultKind === 'image') {
+    const photoError = photoQuotaError(id, 1);
+    if (photoError) return res.status(413).json({ error: photoError });
+  }
 
   // Videos use a poster image; images may carry a small grid thumbnail. Without
   // one, images fall back to the full file as before.
@@ -1964,6 +1983,8 @@ apiRouter.post('/archives/:id/wall', (req: Request, res: Response) => {
     if (db.getWallPosts(targetId, true).filter((entry) => Boolean(entry.imageUrl)).length >= R2_LIMITS.maxWallImageAttachments) {
       return res.status(413).json({ error: `This Memory Wall already has ${R2_LIMITS.maxWallImageAttachments} image attachments. You can still post a text-only Memory Note.` });
     }
+    const wallPhotoError = photoQuotaError(targetId, 1);
+    if (wallPhotoError) return res.status(413).json({ error: wallPhotoError });
   }
 
   const post: WallPost = {

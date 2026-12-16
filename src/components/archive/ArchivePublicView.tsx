@@ -13,6 +13,7 @@ import {
 } from '../../types';
 import { THEMES, FONT_PRESETS, getFontPreset, FontPreset } from '../../config/themes';
 import { NOTE_SUGGESTIONS } from '../../config/suggestions';
+import { PLATFORM_CONFIG } from '../../config/platform';
 import { AttributionFooter } from '../AttributionFooter';
 import { SocialShareModal } from './SocialShareModal';
 import { PreConfiguredShareBar } from './PreConfiguredShareBar';
@@ -77,7 +78,8 @@ import confetti from 'canvas-confetti';
 // on demand. This intentionally caps legacy archives that were configured to
 // render a very large first page.
 const COLLECTION_PAGE_SIZE = 12;
-const MEMORY_NOTE_IMAGE_LIMIT = 5;
+// Single source of truth for the wall photo allowance (the server enforces the same number).
+const MEMORY_NOTE_IMAGE_LIMIT = PLATFORM_CONFIG.limits.maxWallImageAttachments;
 
 interface ArchivePublicViewProps {
   archive: Archive;

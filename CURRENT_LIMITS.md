@@ -10,17 +10,18 @@ This file describes the limits enforced by the current application. The server-s
 | --- | --- |
 | Source image file | 10 MB maximum |
 | Source video file | 20 MB maximum |
-| Media Vault | 100 total attachments, including at most 12 videos |
-| Journey | 20 media attachments, including at most 6 videos |
-| Archive-wide video total | 18 videos maximum across Media Vault + Journey combined |
+| Media Vault | 110 total attachments, including at most 20 videos |
+| Journey | 20 media attachments, including at most 10 videos |
+| Archive-wide video total | 30 videos maximum across Media Vault + Journey combined |
 | Yearbook | 250 uploaded portrait allowance |
-| Memory Notes / Memory Wall | 15 image-attached notes; videos are not allowed; text-only notes can continue after the image limit |
+| Memory Notes / Memory Wall | 25 image-attached notes; videos are not allowed; text-only notes can continue after the image limit |
+| Archive-wide photos | 125 photos maximum across Media Vault images, Journey images and Memory Note images. Yearbook portraits are not counted |
 | Shared uploaded-media storage | 500 MB maximum physical object-storage usage per archive |
 | Memory Note text | 500 characters |
 
-The section allowances are independent except for videos: Media Vault can contain up to 12 videos and Journey up to 6, but an archive may contain only 18 videos across those two sections combined. All uploaded objects also share the same 500 MB physical-media ceiling. Count limits therefore do not guarantee that every slot can be filled with a maximum-size file.
+The section allowances are independent except for videos: Media Vault can contain up to 20 videos and Journey up to 10, but an archive may contain only 30 videos across those two sections combined. Photos are capped archive-wide at 125, which is exactly what the section limits allow (90 Media Vault photos + 10 Journey photos + 25 Memory Note photos), so the photo cap is reachable but never looser than the section rules. Yearbook portraits sit outside both the video and the photo allowances. All uploaded objects also share the same 500 MB physical-media ceiling. Count limits therefore do not guarantee that every slot can be filled with a maximum-size file.
 
-With no videos, the listed media/portrait/image-attachment allowances total 385 slots (250 Yearbook + 20 Journey + 100 Vault + 15 Wall). The 500 MB physical storage ceiling normally becomes the practical limit before all slots can contain very large files.
+With no videos, the listed media/portrait/image-attachment allowances total 405 slots (250 Yearbook + 20 Journey + 110 Vault + 25 Wall). The 500 MB physical storage ceiling normally becomes the practical limit before all slots can contain very large files.
 
 ### Image optimization
 
