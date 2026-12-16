@@ -2500,7 +2500,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                                     handleLikePost(post.id);
                                   }}
                                   data-cursor="hover"
-                                  className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-mono transition-all cursor-pointer ${
+                                  className={`flex items-center justify-center gap-1 min-h-9 px-3 py-1 rounded-full text-xs font-mono transition-all cursor-pointer ${
                                     isLiked
                                       ? 'bg-rose-500/20 text-rose-500 font-bold scale-105 border border-rose-400/40'
                                       : 'bg-black/5 hover:bg-black/10 border border-current/10 opacity-70 hover:opacity-100'
