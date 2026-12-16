@@ -50,8 +50,8 @@ A provider account existing is not proof that uploads, protected reads, and dele
 - Media Vault: 110 attachments, at most 20 videos.
 - Journey: 20 media attachments, at most 3 videos.
 - Yearbook: 250 uploaded portrait allowance.
-- Memory Wall: 25 image-attached Memory Notes; videos are not allowed there; text-only notes can continue.
-- Archive-wide video total: 30 videos across Media Vault + Journey combined.
+- Memory Wall: 25 image-attached Memory Notes and 10 video-attached notes; text-only notes are unlimited.
+- Archive-wide video total: 40 videos across Media Vault (20) + Journey (10) + Memory Notes (10).
 - Archive-wide photo total: 125 photos across Media Vault, Journey and Memory Notes; Yearbook portraits are not counted.
 - Shared uploaded-media ceiling: 500 MB per archive.
 

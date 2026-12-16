@@ -79,7 +79,7 @@ describe('S3-compatible object storage uploads', () => {
   it('enforces storage-saving source and per-archive limits', () => {
     expect(R2_LIMITS.imageBytes).toBe(10 * 1024 * 1024);
     expect(R2_LIMITS.videoBytes).toBe(20 * 1024 * 1024);
-    expect(R2_LIMITS.maxArchiveVideos).toBe(30);
+    expect(R2_LIMITS.maxArchiveVideos).toBe(40);
     expect(R2_LIMITS.maxVaultAttachments).toBe(110);
     expect(R2_LIMITS.maxVaultVideos).toBe(20);
     expect(R2_LIMITS.maxTimelineVideos).toBe(10);
@@ -91,6 +91,8 @@ describe('S3-compatible object storage uploads', () => {
       + (R2_LIMITS.maxTimelineAttachments - R2_LIMITS.maxTimelineVideos)
       + R2_LIMITS.maxWallImageAttachments;
     expect(reachablePhotos).toBe(R2_LIMITS.maxArchivePhotos);
+    // The archive-wide video allowance must stay reachable from the sections.
+    expect(R2_LIMITS.maxVaultVideos + R2_LIMITS.maxTimelineVideos + R2_LIMITS.maxWallVideos).toBe(R2_LIMITS.maxArchiveVideos);
     expect(validateUpload('image/jpeg', R2_LIMITS.imageBytes)).toBe('image');
     expect(validateUpload('video/mp4', R2_LIMITS.videoBytes)).toBe('video');
     expect(() => validateUpload('image/jpeg', R2_LIMITS.imageBytes + 1)).toThrow('10 MB');

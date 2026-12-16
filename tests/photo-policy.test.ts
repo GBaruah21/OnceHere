@@ -53,6 +53,19 @@ describe('archive-wide photo allowance', () => {
     cleanup(archiveId);
   });
 
+  it('does not count a Memory Note video as a photo', () => {
+    const archiveId = `photo-wall-video-${Date.now()}`;
+    seed(archiveId, 3, 2, 1, 0);
+    db.wallPosts.set(archiveId, [
+      ...(db.wallPosts.get(archiveId) || []),
+      { id: 'wv', archiveId, authorName: 'A', text: 'video note', imageUrl: 'https://example.test/clip.mp4',
+        cardStyle: 'polaroid', isPinned: false, isApproved: true, isHidden: false, likesCount: 0,
+        position: 9, createdAt: new Date().toISOString() } as any
+    ]);
+    expect(archivePhotoCount(archiveId)).toBe(6);
+    cleanup(archiveId);
+  });
+
   it('keeps portraits and videos out of the photo allowance', () => {
     const archiveId = `photo-mixed-${Date.now()}`;
     seed(archiveId, R2_LIMITS.maxArchivePhotos, 0, 0, 250);

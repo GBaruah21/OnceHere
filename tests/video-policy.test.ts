@@ -13,7 +13,7 @@ function mockResponse() {
   return { res, state };
 }
 
-function seedVideos(archiveId: string, vaultCount: number, journeyCount: number) {
+function seedVideos(archiveId: string, vaultCount: number, journeyCount: number, wallVideoCount = 0) {
   db.mediaItems.set(archiveId, Array.from({ length: vaultCount }, (_, index) => ({
     id: `v${index + 1}`, archiveId, type: 'video', url: `vault-${index + 1}.mp4`, caption: '', altText: '',
     tags: [], notes: [], position: index, createdAt: new Date().toISOString()
@@ -22,18 +22,24 @@ function seedVideos(archiveId: string, vaultCount: number, journeyCount: number)
     id: `t${index + 1}`, archiveId, title: `M${index + 1}`, description: 'milestone', yearLabel: '2025',
     mediaUrl: `journey-${index + 1}.mp4`, tags: [], position: index, isDraft: false, createdAt: new Date().toISOString()
   }) as any));
+  db.wallPosts.set(archiveId, Array.from({ length: wallVideoCount }, (_, index) => ({
+    id: `w${index + 1}`, archiveId, authorName: 'A', text: `note ${index + 1}`, imageUrl: `note-${index + 1}.mp4`,
+    cardStyle: 'polaroid', isPinned: false, isApproved: true, isHidden: false, likesCount: 0,
+    position: index, createdAt: new Date().toISOString()
+  }) as any));
 }
 
 function cleanup(archiveId: string) {
   db.mediaItems.delete(archiveId);
   db.timelineEvents.delete(archiveId);
+  db.wallPosts.delete(archiveId);
 }
 
 describe('archive-wide video policy', () => {
   it('rejects a new video once the archive-wide allowance is used up, while allowing non-video uploads', () => {
     const archiveId = `video-policy-${Date.now()}`;
     // Fill the archive to its archive-wide allowance using the section allowances.
-    seedVideos(archiveId, R2_LIMITS.maxVaultVideos, R2_LIMITS.maxTimelineVideos);
+    seedVideos(archiveId, R2_LIMITS.maxVaultVideos, R2_LIMITS.maxTimelineVideos, R2_LIMITS.maxWallVideos);
     expect(archiveVideoCount(archiveId)).toBe(R2_LIMITS.maxArchiveVideos);
 
     const { res, state } = mockResponse();
@@ -58,9 +64,38 @@ describe('archive-wide video policy', () => {
     cleanup(archiveId);
   });
 
+  it('counts Memory Note videos toward the archive-wide video total', () => {
+    const archiveId = `video-policy-wall-${Date.now()}`;
+    seedVideos(archiveId, R2_LIMITS.maxVaultVideos, R2_LIMITS.maxTimelineVideos, R2_LIMITS.maxWallVideos - 1);
+    expect(archiveVideoCount(archiveId)).toBe(R2_LIMITS.maxArchiveVideos - 1);
+    db.wallPosts.set(archiveId, [
+      ...(db.wallPosts.get(archiveId) || []),
+      { id: 'w-last', archiveId, authorName: 'A', text: 'last note', imageUrl: 'https://example.test/last.mp4',
+        cardStyle: 'polaroid', isPinned: false, isApproved: true, isHidden: false, likesCount: 0,
+        position: 99, createdAt: new Date().toISOString() } as any
+    ]);
+    expect(archiveVideoCount(archiveId)).toBe(R2_LIMITS.maxArchiveVideos);
+
+    const { res, state } = mockResponse();
+    let nextCalled = false;
+    enforceArchiveVideoLimit({
+      method: 'POST',
+      originalUrl: `/api/archives/${archiveId}/wall`,
+      url: `/api/archives/${archiveId}/wall`,
+      body: { text: 'one more video note', imageUrl: 'https://example.test/another.mp4' }
+    } as Request, res, (() => { nextCalled = true; }) as NextFunction);
+
+    expect(nextCalled).toBe(false);
+    expect(state.status).toBe(413);
+    expect(String((state.body as any).error)).toContain(`maximum of ${R2_LIMITS.maxArchiveVideos} videos`);
+
+    db.wallPosts.delete(archiveId);
+    cleanup(archiveId);
+  });
+
   it('allows one more video while the archive is still under its allowance', () => {
     const archiveId = `video-policy-under-${Date.now()}`;
-    seedVideos(archiveId, R2_LIMITS.maxVaultVideos, R2_LIMITS.maxTimelineVideos - 1);
+    seedVideos(archiveId, R2_LIMITS.maxVaultVideos, R2_LIMITS.maxTimelineVideos - 1, R2_LIMITS.maxWallVideos);
     expect(archiveVideoCount(archiveId)).toBe(R2_LIMITS.maxArchiveVideos - 1);
 
     const { res } = mockResponse();
