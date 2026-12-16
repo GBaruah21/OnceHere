@@ -29,7 +29,7 @@ import { PLATFORM_CONFIG } from '../src/config/platform.js';
 
 import { R2_LIMITS, createObjectKey, createDownloadUrl, createUploadUrl, checkStorageConnection, inspectObject, deleteObject, isR2Configured, publicObjectUrl, validateUpload, verifyObject, getArchiveStorageUsage, objectExists } from './r2.js';
 import { mediaCdnStatus, publicMediaCdnUrl, rewritePublicMediaUrls } from './mediaCdn.js';
-import { photoQuotaError } from './photoPolicy';
+import { photoQuotaError } from './photoPolicy.js';
 
 export const apiRouter = express.Router();
 // Media bytes never belong in JSON. Keeping this limit small prevents stale or
