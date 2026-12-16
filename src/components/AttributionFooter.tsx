@@ -4,6 +4,7 @@ import { Archive, ThemeId } from '../types';
 import { getTheme } from '../config/themes';
 import { SessionStorage } from '../lib/security';
 import { OwnerKeySafetyModal } from './common/OwnerKeySafetyModal';
+import { ArchiveLimitsNote } from './common/ArchiveLimitsNote';
 
 interface AttributionFooterProps {
   themeId?: ThemeId;
@@ -131,6 +132,12 @@ export const AttributionFooter: React.FC<AttributionFooterProps> = ({ themeId, c
             </div>
 
             <div className={`flex flex-wrap items-center justify-center sm:justify-end gap-x-3.5 gap-y-1.5 ${textMutedClass}`}>
+              {!showCreatedWith && (
+                <>
+                  <ArchiveLimitsNote tone={isLight ? 'light' : 'dark'} className="mr-1" />
+                  <span className="opacity-40 select-none">·</span>
+                </>
+              )}
               {ownerArchive && (
                 <>
                   <button

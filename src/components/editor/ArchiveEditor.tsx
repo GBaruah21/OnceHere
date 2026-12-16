@@ -37,6 +37,7 @@ import { RevisionsModal } from './RevisionsModal';
 import { AccessHistoryModal } from './AccessHistoryModal';
 import { ArchivePublicView } from '../archive/ArchivePublicView';
 import { AttributionFooter } from '../AttributionFooter';
+import { ArchiveLimitsNote } from '../common/ArchiveLimitsNote';
 import { PLATFORM_CONFIG } from '../../config/platform';
 
 interface ArchiveEditorProps {
@@ -960,6 +961,7 @@ export const ArchiveEditor: React.FC<ArchiveEditorProps> = ({
             </div>
             <div>Owner Studio Active</div>
             <div className="text-amber-400/80 font-mono mt-0.5 truncate">/workspace/{archive.workspaceSlug}</div>
+            <ArchiveLimitsNote className="pt-1" />
           </div>
         </aside>
 
