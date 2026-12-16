@@ -49,7 +49,7 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
   const [storyStyle, setStoryStyle] = useState<'midnight' | 'vintage' | 'aurora'>('midnight');
   // Three genuinely different card designs, not colour variants. 'classic' is
   // today's card and stays the default until one of these is chosen.
-  const [cardLayout, setCardLayout] = useState<'classic' | 'bleed' | 'editorial' | 'gallery'>('classic');
+  const [cardLayout, setCardLayout] = useState<'classic' | 'bleed' | 'editorial' | 'gallery'>('bleed');
   const [customPhotoUrl, setCustomPhotoUrl] = useState<string | null>(null);
   // The caption printed on the card and the caption you paste into Instagram are
   // both the creator's words, so both start from a sensible default and stay
@@ -241,6 +241,27 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
           context.textAlign = 'center';
           context.font = 'bold 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
           context.fillStyle = vintage ? 'rgba(68, 64, 60, 0.9)' : 'rgba(255, 255, 255, 0.82)';
+          {
+            const eyebrowW = context.measureText(orgLine).width;
+            const scrimW = eyebrowW + 140;
+            const scrimX = w / 2 - scrimW / 2;
+            const scrimTop = 270;
+            const scrimH = 62;
+            const strips = 26;
+            const scrimBase = vintage ? '250, 246, 240' : '6, 8, 14';
+            for (let strip = 0; strip < strips; strip += 1) {
+              const t = strip / (strips - 1);
+              const alpha = 0.42 * Math.sin(Math.PI * t);
+              const scrim = context.createLinearGradient(scrimX, 0, scrimX + scrimW, 0);
+              scrim.addColorStop(0, `rgba(${scrimBase}, 0)`);
+              scrim.addColorStop(0.22, `rgba(${scrimBase}, ${alpha})`);
+              scrim.addColorStop(0.78, `rgba(${scrimBase}, ${alpha})`);
+              scrim.addColorStop(1, `rgba(${scrimBase}, 0)`);
+              context.fillStyle = scrim;
+              context.fillRect(scrimX, scrimTop + (scrimH / strips) * strip, scrimW, scrimH / strips + 1);
+            }
+            context.fillStyle = vintage ? 'rgba(68, 64, 60, 0.9)' : 'rgba(255, 255, 255, 0.9)';
+          }
           context.fillText(orgLine, w / 2, 300);
           context.font = 'bold 68px Georgia, "Times New Roman", serif';
           context.fillStyle = ink;
