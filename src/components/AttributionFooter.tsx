@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Sparkles } from 'lucide-react';
 import { PLATFORM_CONFIG } from '../config/platform';
 import { Archive, ThemeId } from '../types';
 import { getTheme } from '../config/themes';
@@ -152,7 +153,8 @@ export const AttributionFooter: React.FC<AttributionFooterProps> = ({ themeId, c
                 onClick={handleCreateClick}
                 className={`inline-flex items-center gap-1 font-semibold transition-colors cursor-pointer ${isLight ? 'text-amber-700 hover:text-amber-800' : 'text-amber-400 hover:text-amber-300'}`}
               >
-                <span>✨ Create Archive</span>
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Create Archive</span>
               </a>
 
               <span className="opacity-40 select-none">·</span>
