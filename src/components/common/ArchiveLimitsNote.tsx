@@ -1,5 +1,5 @@
 import React from 'react';
-import { Images, Film, NotebookPen, Users } from 'lucide-react';
+import { Images, Film, NotebookPen, Users, FileImage } from 'lucide-react';
 import { PLATFORM_CONFIG } from '../../config/platform';
 
 /**
@@ -19,47 +19,59 @@ export const ArchiveLimitsPanel: React.FC<{ className?: string; tone?: 'dark' | 
     rows: Array<{ icon: React.ComponentType<{ className?: string }>; label: string; value: string; note: string }>;
   }> = [
     {
-      title: 'Photos',
+      title: 'What you add',
       rows: [
         {
           icon: Images,
-          label: 'Photos in the whole archive',
-          value: `${limits.maxArchivePhotos}`,
-          note: 'One total for everything: Media Vault, Journey and the Memory Wall notes with a photo all count towards the same 125. Not 125 per section.'
+          label: 'Photos, Media Vault and Journey',
+          value: `${limits.maxArchivePhotos} in the whole archive`,
+          note: 'One total for the archive, not per section. Photos visitors attach to Memory Wall notes count towards this same 125.'
+        },
+        {
+          icon: Film,
+          label: 'Videos, Media Vault and Journey',
+          value: `${limits.maxVaultJourneyVideos} together`,
+          note: 'One shared number for both, so you decide how many go in each. There is no fixed split.'
         }
       ]
     },
     {
-      title: 'Videos',
+      title: 'What visitors leave on the Memory Wall',
       rows: [
-        {
-          icon: Film,
-          label: 'Videos in the whole archive',
-          value: `${limits.maxArchiveVideos}`,
-          note: 'The most one archive can hold, with every section counted.'
-        },
-        {
-          icon: Film,
-          label: 'Media Vault and Journey together',
-          value: `${limits.maxVaultJourneyVideos}`,
-          note: 'One shared number for both, so you decide how many go in each. There is no fixed split.'
-        },
         {
           icon: NotebookPen,
-          label: 'Memory Notes',
-          value: `${limits.maxWallVideos} more`,
-          note: 'On top of the 30 above, so the two never compete.'
+          label: 'Written notes',
+          value: 'no limit',
+          note: 'Anyone opening the archive can leave a note, no account needed. Each note is up to 500 characters.'
+        },
+        {
+          icon: FileImage,
+          label: 'Notes that carry a photo',
+          value: `${limits.maxWallImageAttachments}`,
+          note: 'Their photos are counted in the archive photo total above, so leave room for them.'
+        },
+        {
+          icon: Film,
+          label: 'Notes that carry a video',
+          value: `${limits.maxWallVideos}`,
+          note: 'Also counted in the archive video total below.'
         }
       ]
     },
     {
-      title: 'People',
+      title: 'Totals for the whole archive',
       rows: [
+        {
+          icon: Film,
+          label: 'Videos in total',
+          value: `${limits.maxArchiveVideos}`,
+          note: 'Yours and the wall together, every section counted.'
+        },
         {
           icon: Users,
           label: 'Yearbook portraits',
           value: `${limits.maxMemberPortraits}`,
-          note: 'Portraits live in the Yearbook and are counted separately, so a big batch never eats your 125 photos.'
+          note: 'Portraits are counted on their own, so a big batch never eats the photo total.'
         }
       ]
     }
