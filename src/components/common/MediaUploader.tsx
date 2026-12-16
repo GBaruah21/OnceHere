@@ -357,6 +357,12 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const fileReaderRef = useRef<FileReader | null>(null);
   const pendingFileRef = useRef<File | null>(null);
+  // The file the person actually picked stays here so a crop can always be
+  // undone in this session: the original on their device is never modified.
+  const originalFileRef = useRef<File | null>(null);
+  const originalPreviewRef = useRef<string>('');
+  const [hasCrop, setHasCrop] = useState(false);
+  const [cropSource, setCropSource] = useState('');
   const completedUploadRef = useRef<{ file: File; authorized: AuthorizedUpload } | null>(null);
 
   const busy = isProcessing || isCheckingUrl;
@@ -532,10 +538,16 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
     return authorized;
   };
 
-  const handleFile = async (file: File) => {
+  const handleFile = async (file: File, options?: { fromCrop?: boolean }) => {
     setFileError(null);
     setPreviewFailed(false);
     if (!file) return;
+    if (!options?.fromCrop) {
+      originalFileRef.current = file;
+      setHasCrop(false);
+      if (originalPreviewRef.current) URL.revokeObjectURL(originalPreviewRef.current);
+      originalPreviewRef.current = file.type.startsWith('image/') ? URL.createObjectURL(file) : '';
+    }
     pendingFileRef.current = file;
     if (completedUploadRef.current?.file !== file) completedUploadRef.current = null;
 
@@ -672,6 +684,11 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
     setUrlInput('');
     pendingFileRef.current = null;
     completedUploadRef.current = null;
+    originalFileRef.current = null;
+    if (originalPreviewRef.current) URL.revokeObjectURL(originalPreviewRef.current);
+    originalPreviewRef.current = '';
+    setHasCrop(false);
+    setCropOpen(false);
     setPreviewOpen(false);
     setPreviewFailed(false);
     if (fileInputRef.current) fileInputRef.current.value = '';
@@ -698,14 +715,22 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
     <div className={`space-y-2 text-xs ${className}`}>
       {cropOpen && previewType === 'image' && (
         <ImageCropPreview
-          src={previewValue}
+          src={cropSource || previewValue}
           onClose={() => setCropOpen(false)}
           onApply={(cropped) => {
-            if (value) forgetTransientPreview(value);
-            setLocalPreviewUrl('');
-            setSelectedFile(null);
-            setResolvedMediaType('image');
-            onChange(cropped, 'image');
+            setCropOpen(false);
+            void (async () => {
+              try {
+                const blob = await (await fetch(cropped)).blob();
+                const base = (originalFileRef.current?.name || 'photo').replace(/\.[^.]+$/, '');
+                const croppedFile = new File([blob], `${base}-cropped.jpg`, { type: blob.type || 'image/jpeg' });
+                setHasCrop(true);
+                setResolvedMediaType('image');
+                await handleFile(croppedFile, { fromCrop: true });
+              } catch {
+                setFileError('Could not prepare the cropped image. Try again.');
+              }
+            })();
           }}
         />
       )}
@@ -836,10 +861,19 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
               >
                 <Eye className="w-4 h-4" /> Preview
               </button>
-              {!directUpload && previewType === 'image' && (
+              {hasCrop && originalFileRef.current && (
                 <button
                   type="button"
-                  onClick={() => setCropOpen(true)}
+                  onClick={() => { setHasCrop(false); void handleFile(originalFileRef.current as File, { fromCrop: true }); }}
+                  className="min-h-11 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-neutral-200 transition-colors inline-flex items-center justify-center gap-1.5"
+                >
+                  <RefreshCw className="w-4 h-4" /> Use original
+                </button>
+              )}
+              {previewType === 'image' && !busy && (originalFileRef.current || previewValue) && (
+                <button
+                  type="button"
+                  onClick={() => { setCropSource(originalPreviewRef.current || previewValue); setCropOpen(true); }}
                   className="min-h-11 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-neutral-200 transition-colors inline-flex items-center justify-center gap-1.5"
                 >
                   <Crop className="w-4 h-4" /> Crop

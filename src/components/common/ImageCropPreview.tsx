@@ -74,7 +74,7 @@ export function ImageCropPreview({ src, onApply, onClose }: { src: string; onApp
       const context = canvas.getContext('2d');
       if (!context) throw new Error('Cropping is unavailable in this browser.');
       context.drawImage(img.current, (size.width - cropW) * x / 100, (size.height - cropH) * y / 100, cropW, cropH, 0, 0, canvas.width, canvas.height);
-      onApply(canvas.toDataURL('image/jpeg', 0.9));
+      onApply(canvas.toDataURL('image/jpeg', 0.95));
       onClose();
     } catch {
       setError('Cannot crop this image. For external links, download the image and select the local file instead.');
