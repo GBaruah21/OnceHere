@@ -17,6 +17,22 @@ export function archiveVideoCount(archiveId: string, exceptTimelineEventId?: str
   return vaultVideos + journeyVideos + wallVideos;
 }
 
+export function vaultJourneyVideoCount(archiveId: string, exceptTimelineEventId?: string): number {
+  const vaultVideos = db.getMediaItems(archiveId).filter((item) => item.type === 'video').length;
+  const journeyVideos = db.getTimelineEvents(archiveId)
+    .filter((event) => event.id !== exceptTimelineEventId && isVideoUrl(event.mediaUrl))
+    .length;
+  return vaultVideos + journeyVideos;
+}
+
+function rejectIfVaultJourneyAtLimit(archiveId: string, res: Response, exceptTimelineEventId?: string): boolean {
+  if (vaultJourneyVideoCount(archiveId, exceptTimelineEventId) < R2_LIMITS.maxVaultJourneyVideos) return false;
+  res.status(413).json({
+    error: `This archive already has its maximum of ${R2_LIMITS.maxVaultJourneyVideos} videos across Media Vault and Journey. Memory Notes can still take up to ${R2_LIMITS.maxWallVideos} more.`
+  });
+  return true;
+}
+
 function rejectIfAtLimit(archiveId: string, res: Response, exceptTimelineEventId?: string) {
   if (archiveVideoCount(archiveId, exceptTimelineEventId) < R2_LIMITS.maxArchiveVideos) return false;
   res.status(413).json({
@@ -48,12 +64,14 @@ export function enforceArchiveVideoLimit(req: Request, res: Response, next: Next
     typeof req.body?.contentType === 'string' &&
     req.body.contentType.startsWith('video/')
   ) {
+    if (rejectIfVaultJourneyAtLimit(archiveId, res)) return;
     if (rejectIfAtLimit(archiveId, res)) return;
     return next();
   }
 
   // Registering either an uploaded or externally hosted Vault video.
   if (req.method === 'POST' && action === 'media' && (req.body?.type === 'video' || isVideoUrl(req.body?.url))) {
+    if (rejectIfVaultJourneyAtLimit(archiveId, res)) return;
     if (rejectIfAtLimit(archiveId, res)) return;
     return next();
   }
@@ -66,6 +84,7 @@ export function enforceArchiveVideoLimit(req: Request, res: Response, next: Next
 
   // Creating a Journey milestone with a video.
   if (req.method === 'POST' && action === 'timeline' && isVideoUrl(req.body?.mediaUrl)) {
+    if (rejectIfVaultJourneyAtLimit(archiveId, res)) return;
     if (rejectIfAtLimit(archiveId, res)) return;
     return next();
   }
@@ -76,6 +95,7 @@ export function enforceArchiveVideoLimit(req: Request, res: Response, next: Next
   const timelinePatch = action.match(/^timeline\/([^/]+)$/);
   if (req.method === 'PATCH' && timelinePatch && isVideoUrl(req.body?.mediaUrl)) {
     const eventId = decodeURIComponent(timelinePatch[1]);
+    if (rejectIfVaultJourneyAtLimit(archiveId, res, eventId)) return;
     if (rejectIfAtLimit(archiveId, res, eventId)) return;
   }
 

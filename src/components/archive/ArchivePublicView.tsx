@@ -1968,7 +1968,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                       <button
                         onClick={() => setMediaSort('curated')}
                         data-cursor="hover"
-                        className={`px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl font-mono text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap ${
+                        className={`px-2.5 sm:px-3 min-h-11 sm:min-h-0 py-2 sm:py-1.5 rounded-xl font-mono text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap ${
                           mediaSort === 'curated'
                             ? 'bg-amber-400 text-neutral-950 shadow-md scale-105'
                             : 'bg-white/5 text-neutral-300 hover:bg-white/10'
@@ -1981,7 +1981,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                       <button
                         onClick={() => setMediaSort('newest')}
                         data-cursor="hover"
-                        className={`px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl font-mono text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap ${
+                        className={`px-2.5 sm:px-3 min-h-11 sm:min-h-0 py-2 sm:py-1.5 rounded-xl font-mono text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap ${
                           mediaSort === 'newest'
                             ? 'bg-amber-400 text-neutral-950 shadow-md scale-105'
                             : 'bg-white/5 text-neutral-300 hover:bg-white/10'
@@ -1995,7 +1995,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                       <button
                         onClick={() => setMediaSort('oldest')}
                         data-cursor="hover"
-                        className={`px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl font-mono text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap ${
+                        className={`px-2.5 sm:px-3 min-h-11 sm:min-h-0 py-2 sm:py-1.5 rounded-xl font-mono text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap ${
                           mediaSort === 'oldest'
                             ? 'bg-amber-400 text-neutral-950 shadow-md scale-105'
                             : 'bg-white/5 text-neutral-300 hover:bg-white/10'
@@ -2009,7 +2009,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                       <button
                         onClick={() => setMediaSort('highlights')}
                         data-cursor="hover"
-                        className={`px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl font-mono text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap ${
+                        className={`px-2.5 sm:px-3 min-h-11 sm:min-h-0 py-2 sm:py-1.5 rounded-xl font-mono text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap ${
                           mediaSort === 'highlights'
                             ? 'bg-amber-400 text-neutral-950 shadow-md scale-105'
                             : 'bg-white/5 text-neutral-300 hover:bg-white/10'
@@ -2024,7 +2024,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                         onClick={() => setMediaSort('random')}
                         data-cursor="hover"
                         title="Shuffle memories"
-                        className={`px-3 py-2 sm:py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer ${
+                        className={`px-3 min-h-11 sm:min-h-0 py-2 sm:py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer ${
                           mediaSort === 'random'
                             ? 'bg-amber-400 text-neutral-950 shadow-md'
                             : 'bg-white/5 text-neutral-300 hover:bg-white/10'
@@ -3225,7 +3225,6 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-3">
                   <label className="block text-[11px] font-mono uppercase tracking-wider opacity-70">Optional Photo or Video</label>
-                  <span className="text-[10px] font-mono opacity-60">{Math.min(wallImageCount, MEMORY_NOTE_IMAGE_LIMIT)}/{MEMORY_NOTE_IMAGE_LIMIT} photos · {Math.min(wallVideoCount, MEMORY_NOTE_VIDEO_LIMIT)}/{MEMORY_NOTE_VIDEO_LIMIT} videos</span>
                 </div>
                 {wallImageCount >= MEMORY_NOTE_IMAGE_LIMIT && wallVideoCount >= MEMORY_NOTE_VIDEO_LIMIT && !newNoteImageUrl ? (
                   <div className="rounded-xl border border-amber-400/25 bg-amber-400/10 px-3 py-2.5 text-[11px] leading-relaxed">

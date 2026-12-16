@@ -13,13 +13,17 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 export const R2_LIMITS = {
   imageBytes: 10 * 1024 * 1024,
   videoBytes: 20 * 1024 * 1024,
-  // Media Vault: 110 total attachments, of which at most 20 may be videos.
+  // Media Vault: 110 total attachments. Videos are not capped per section; the
+  // creator decides how to spread the shared Vault + Journey allowance.
   maxVaultAttachments: 110,
-  maxVaultVideos: 20,
+  maxVaultVideos: 30,
   maxMemberPortraits: 250,
-  // Journey: 20 total attachments, of which at most 10 may be videos.
+  // Journey: 20 total attachments, same shared video allowance as the Vault.
   maxTimelineAttachments: 20,
-  maxTimelineVideos: 10,
+  maxTimelineVideos: 30,
+  // Vault and Journey share one 30-video allowance; the creator chooses the
+  // split. Memory Notes add their own 10, so the archive total is 40.
+  maxVaultJourneyVideos: 30,
   // Journey + Media Vault share one archive-wide video allowance.
   // Vault 20 + Journey 10 + Memory Notes 10.
   maxArchiveVideos: 40,

@@ -42,11 +42,12 @@ export const PLATFORM_CONFIG = {
     // combined media count. The shared archive-wide video and 500 MB storage
     // ceilings also apply.
     maxVaultAttachments: 110,
-    maxVaultVideos: 20,
+    maxVaultVideos: 30,
     maxMemberPortraits: 250,
     maxTimelineAttachments: 20,
-    maxTimelineVideos: 10,
+    maxTimelineVideos: 30,
     maxArchiveVideos: 40,
+    maxVaultJourneyVideos: 30,
     maxWallImageAttachments: 25,
     maxWallVideos: 10,
     maxArchivePhotos: 125,

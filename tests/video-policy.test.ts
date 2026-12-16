@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NextFunction, Request, Response } from 'express';
-import { archiveVideoCount, enforceArchiveVideoLimit } from '../server/videoPolicy';
+import { archiveVideoCount, enforceArchiveVideoLimit, vaultJourneyVideoCount } from '../server/videoPolicy';
 import { db } from '../server/db';
 import { R2_LIMITS } from '../server/r2';
 
@@ -39,16 +39,16 @@ describe('archive-wide video policy', () => {
   it('rejects a new video once the archive-wide allowance is used up, while allowing non-video uploads', () => {
     const archiveId = `video-policy-${Date.now()}`;
     // Fill the archive to its archive-wide allowance using the section allowances.
-    seedVideos(archiveId, R2_LIMITS.maxVaultVideos, R2_LIMITS.maxTimelineVideos, R2_LIMITS.maxWallVideos);
+    seedVideos(archiveId, R2_LIMITS.maxVaultJourneyVideos, 0, R2_LIMITS.maxWallVideos);
     expect(archiveVideoCount(archiveId)).toBe(R2_LIMITS.maxArchiveVideos);
 
     const { res, state } = mockResponse();
     let nextCalled = false;
     const request = {
       method: 'POST',
-      originalUrl: `/api/archives/${archiveId}/media/upload-url`,
-      url: `/api/archives/${archiveId}/media/upload-url`,
-      body: { purpose: 'vault', contentType: 'video/mp4' }
+      originalUrl: `/api/archives/${archiveId}/wall`,
+      url: `/api/archives/${archiveId}/wall`,
+      body: { text: 'a video memory note', imageUrl: 'https://example.test/note-video.mp4' }
     } as Request;
     enforceArchiveVideoLimit(request, res, (() => { nextCalled = true; }) as NextFunction);
 
@@ -58,7 +58,7 @@ describe('archive-wide video policy', () => {
 
     const imageResponse = mockResponse();
     nextCalled = false;
-    enforceArchiveVideoLimit({ ...request, body: { purpose: 'vault', contentType: 'image/jpeg' } } as Request, imageResponse.res, (() => { nextCalled = true; }) as NextFunction);
+    enforceArchiveVideoLimit({ ...request, body: { text: 'a photo memory note', imageUrl: 'https://example.test/note.jpg' } } as Request, imageResponse.res, (() => { nextCalled = true; }) as NextFunction);
     expect(nextCalled).toBe(true);
 
     cleanup(archiveId);
@@ -66,7 +66,7 @@ describe('archive-wide video policy', () => {
 
   it('counts Memory Note videos toward the archive-wide video total', () => {
     const archiveId = `video-policy-wall-${Date.now()}`;
-    seedVideos(archiveId, R2_LIMITS.maxVaultVideos, R2_LIMITS.maxTimelineVideos, R2_LIMITS.maxWallVideos - 1);
+    seedVideos(archiveId, 20, 10, R2_LIMITS.maxWallVideos - 1);
     expect(archiveVideoCount(archiveId)).toBe(R2_LIMITS.maxArchiveVideos - 1);
     db.wallPosts.set(archiveId, [
       ...(db.wallPosts.get(archiveId) || []),
@@ -93,9 +93,30 @@ describe('archive-wide video policy', () => {
     cleanup(archiveId);
   });
 
+  it('caps Media Vault plus Journey together at 30, leaving Memory Notes their own 10', () => {
+    const archiveId = `video-policy-shared-${Date.now()}`;
+    seedVideos(archiveId, R2_LIMITS.maxVaultJourneyVideos, 0, 0);
+    expect(vaultJourneyVideoCount(archiveId)).toBe(R2_LIMITS.maxVaultJourneyVideos);
+
+    const { res, state } = mockResponse();
+    let nextCalled = false;
+    enforceArchiveVideoLimit({
+      method: 'POST',
+      originalUrl: `/api/archives/${archiveId}/timeline`,
+      url: `/api/archives/${archiveId}/timeline`,
+      body: { mediaUrl: 'https://example.test/journey-video.mp4' }
+    } as Request, res, (() => { nextCalled = true; }) as NextFunction);
+
+    expect(nextCalled).toBe(false);
+    expect(state.status).toBe(413);
+    expect(String((state.body as any).error)).toContain(`maximum of ${R2_LIMITS.maxVaultJourneyVideos} videos across Media Vault and Journey`);
+
+    cleanup(archiveId);
+  });
+
   it('allows one more video while the archive is still under its allowance', () => {
     const archiveId = `video-policy-under-${Date.now()}`;
-    seedVideos(archiveId, R2_LIMITS.maxVaultVideos, R2_LIMITS.maxTimelineVideos - 1, R2_LIMITS.maxWallVideos);
+    seedVideos(archiveId, R2_LIMITS.maxVaultJourneyVideos - 1, 0, R2_LIMITS.maxWallVideos);
     expect(archiveVideoCount(archiveId)).toBe(R2_LIMITS.maxArchiveVideos - 1);
 
     const { res } = mockResponse();

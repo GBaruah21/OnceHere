@@ -58,6 +58,8 @@ import {
   CLOSING_SUGGESTIONS
 } from '../../config/suggestions';
 import { MediaUploader } from '../common/MediaUploader';
+import { LimitHint, countPhrase } from '../common/LimitHint';
+import { PLATFORM_CONFIG } from '../../config/platform';
 
 interface SectionSettingsPanelProps {
   activeTab: string; // section ID or 'settings' | 'theme' | 'access'
@@ -122,6 +124,19 @@ export const SectionSettingsPanel: React.FC<SectionSettingsPanelProps> = ({
   onToggleHideWallPost,
   onReorderWall
 }) => {
+
+  // Live allowance picture for the person building the archive.
+  const isVideoUrlValue = (value?: string) => Boolean(value && (/\.(mp4|webm|mov|m4v|ogv)(?:[?#]|$)/i.test(value) || /^data:video\//i.test(value)));
+  const vaultPhotos = media.filter((item) => item.type === 'image').length;
+  const vaultVideos = media.filter((item) => item.type === 'video').length;
+  const journeyPhotos = timeline.filter((event) => Boolean(event.mediaUrl) && !isVideoUrlValue(event.mediaUrl)).length;
+  const journeyVideos = timeline.filter((event) => isVideoUrlValue(event.mediaUrl)).length;
+  const wallPhotos = wall.filter((post) => Boolean(post.imageUrl) && !isVideoUrlValue(post.imageUrl)).length;
+  const wallVideos = wall.filter((post) => isVideoUrlValue(post.imageUrl)).length;
+  const archivePhotos = vaultPhotos + journeyPhotos + wallPhotos;
+  const archiveVideos = vaultVideos + journeyVideos + wallVideos;
+  const vaultJourneyVideosUsed = vaultVideos + journeyVideos;
+  const vaultJourneyVideosNote = `Vault and Journey share ${PLATFORM_CONFIG.limits.maxVaultJourneyVideos} videos (${vaultJourneyVideosUsed} used)`;
   // Access History State
   const [accessLogs, setAccessLogs] = useState<AccessHistoryEntry[]>([]);
   const [loadingAccessLogs, setLoadingAccessLogs] = useState(false);
@@ -912,6 +927,14 @@ export const SectionSettingsPanel: React.FC<SectionSettingsPanelProps> = ({
               </div>
             </div>
 
+            <LimitHint
+              sectionLabel={`Journey ${countPhrase(journeyPhotos, 'photo', 'photos')} · ${countPhrase(journeyVideos, 'video', 'videos')}`}
+              note={vaultJourneyVideosNote}
+              archivePhotos={archivePhotos}
+              archiveVideos={archiveVideos}
+              className="mb-1"
+            />
+
             {/* Quick Preset Milestones Chips */}
             <div className="flex flex-wrap gap-1 pb-1">
               {MILESTONE_SUGGESTIONS.slice(0, 4).map((preset) => (
@@ -1320,6 +1343,13 @@ export const SectionSettingsPanel: React.FC<SectionSettingsPanelProps> = ({
 
             </div>
 
+            <LimitHint
+              sectionLabel={`Media Vault ${countPhrase(vaultPhotos, 'photo', 'photos')} · ${countPhrase(vaultVideos, 'video', 'videos')}`}
+              note={vaultJourneyVideosNote}
+              archivePhotos={archivePhotos}
+              archiveVideos={archiveVideos}
+              className="mb-2"
+            />
             <MediaUploader
               acceptMode="image-video"
               value={newMediaUrl}
@@ -1584,6 +1614,13 @@ export const SectionSettingsPanel: React.FC<SectionSettingsPanelProps> = ({
             </div>
 
             {/* Photo Attachment for Wall Scribble */}
+            <LimitHint
+              sectionLabel={`Memory Notes ${countPhrase(wallPhotos, 'photo', 'photos')} · ${countPhrase(wallVideos, 'video', 'videos')}`}
+              note={`Memory Notes can hold up to ${PLATFORM_CONFIG.limits.maxWallVideos} videos of their own`}
+              archivePhotos={archivePhotos}
+              archiveVideos={archiveVideos}
+              className="mb-2"
+            />
             <MediaUploader
               acceptMode="image-video"
               value={newWallImg}
