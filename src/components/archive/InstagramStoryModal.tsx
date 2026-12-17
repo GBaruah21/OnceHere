@@ -100,10 +100,9 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
     : rawBatchName.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
   const batchName = softened || archive.organizationName;
   const batchTag = batchName.replace(/[^A-Za-z0-9]/g, '');
-  const storyCaption = `Two years, one batch, and somehow it's already over. Our whole class in one place. Go add your memory. 🎓\n${shareUrl}`;
-  const postCaption = `Some chapters don't get a proper goodbye, so we made one. Two years of ${batchName}, every photo, every inside joke, every last-bench moment, all in one place. Go add your memory before it becomes just a memory. 🎓\n${shareUrl}`;
+  const caption = `Some chapters don't get a proper goodbye, so we made one. Two years of ${batchName}, every photo, every inside joke, every last-bench moment, all in one place. Add your memory before it fades. 🎓\n${shareUrl}`;
   const tagsLine = `#${batchTag} #ClassOf${archive.endYear} #Batch${archive.endYear} #SchoolMemories #Farewell`;
-  const defaultCaption = `${mode === 'story' ? storyCaption : postCaption}\n\n${tagsLine}`;
+  const defaultCaption = `${caption}\n\n${tagsLine}`;
   const instagramCaption = captionDraft ?? defaultCaption;
 
 
