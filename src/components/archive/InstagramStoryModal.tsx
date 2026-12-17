@@ -920,14 +920,6 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
                       {copiedLink ? <Check className="w-3 h-3 text-emerald-400" /> : <Link className="w-3 h-3" />}
                       <span>{copiedLink ? 'Link Copied!' : 'Copy Link'}</span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={handleCopyCaption}
-                      className="text-xs font-semibold text-amber-400 hover:text-amber-300 flex items-center gap-1 cursor-pointer font-mono whitespace-nowrap"
-                    >
-                      {copiedCaption ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                      <span>{copiedCaption ? 'Copied Caption!' : 'Copy Caption'}</span>
-                    </button>
                   </div>
                 </div>
 
@@ -947,8 +939,8 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
                     Reset to the suggested caption
                   </button>
                 )}
-                <div className="rounded-2xl border border-pink-500/20 bg-gradient-to-r from-pink-500/10 via-purple-500/10 to-amber-500/10 p-3 space-y-2.5">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-pink-300">
+                <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-r from-amber-500/10 via-amber-500/[0.06] to-transparent p-3 space-y-2.5">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-amber-300">
                     <Instagram className="w-3.5 h-3.5" />
                     <span>A small creator note</span>
                   </div>
@@ -977,39 +969,15 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
                       href={PLATFORM_CONFIG.author.instagramDm}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-1.5 rounded-lg bg-pink-500/15 hover:bg-pink-500/25 text-[11px] font-semibold text-pink-300 inline-flex items-center gap-1.5"
+                      className="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-[11px] font-semibold text-amber-300 inline-flex items-center gap-1.5"
                     >
                       <Instagram className="w-3 h-3" />Follow or send a note
                     </a>
                   </div>
                 </div>
-                <p className="text-[10px] text-neutral-600 leading-relaxed">
+                <p className="text-[11px] text-neutral-400 leading-relaxed">
                   Instagram controls the final editor. Add its Mention sticker to guarantee a tag notification.
                 </p>
-              </div>
-
-              {/* 4. Complete Action Controls */}
-              <div className="space-y-2 pt-1">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={handleDownloadCard}
-                    disabled={isGenerating}
-                    className="py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-neutral-950 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
-                  >
-                    <Download className="w-4 h-4 text-neutral-950" />
-                    <span>Download {mode === 'story' ? 'Story (9:16)' : 'Post (1:1)'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleCopyCaption}
-                    className="py-3 px-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
-                  >
-                    {copiedCaption ? <Check className="w-4 h-4 text-emerald-400" /> : <FileText className="w-4 h-4" />}
-                    <span>{copiedCaption ? 'Caption Copied!' : 'Copy Caption & Tags'}</span>
-                  </button>
-                </div>
               </div>
 
             </div>
