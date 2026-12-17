@@ -939,18 +939,20 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
                     Reset to the suggested caption
                   </button>
                 )}
-                <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-r from-amber-500/10 via-amber-500/[0.06] to-transparent p-3 space-y-2.5">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-amber-300">
-                    <Instagram className="w-3.5 h-3.5" />
-                    <span>A small creator note</span>
+                <div className="rounded-2xl border border-amber-400/50 bg-gradient-to-br from-amber-500/20 via-amber-500/10 to-amber-500/[0.04] p-3.5 space-y-3 shadow-[0_0_0_1px_rgba(251,191,36,0.08),0_8px_24px_-12px_rgba(251,191,36,0.35)]">
+                  <div className="flex items-center gap-2">
+                    <span className="w-6 h-6 rounded-full bg-amber-400 text-neutral-950 flex items-center justify-center flex-shrink-0">
+                      <Instagram className="w-3.5 h-3.5" />
+                    </span>
+                    <span className="text-sm font-bold text-amber-200 tracking-wide">A small creator note</span>
                   </div>
-                  <p className="text-[11px] sm:text-xs text-neutral-300 leading-relaxed">
+                  <p className="text-[11px] sm:text-xs text-neutral-100 leading-relaxed">
                     {PLATFORM_CONFIG.attribution.shareRequest.split(PLATFORM_CONFIG.author.displayHandle)[0]}
                     <a
                       href={PLATFORM_CONFIG.author.instagram}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-semibold text-amber-300 underline decoration-amber-300/50 underline-offset-2 transition-colors hover:text-amber-200"
+                      className="font-bold text-amber-300 underline decoration-amber-300/60 decoration-2 underline-offset-2 transition-colors hover:text-amber-200"
                     >
                       {PLATFORM_CONFIG.author.displayHandle}
                     </a>
@@ -960,7 +962,7 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
                     <button
                       type="button"
                       onClick={handleCopyHandle}
-                      className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-[11px] font-semibold text-white inline-flex items-center gap-1.5"
+                      className="px-3 py-1.5 rounded-lg bg-neutral-950/50 border border-amber-400/30 hover:bg-neutral-950/70 text-[11px] font-semibold text-amber-100 inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       {copiedHandle ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
                       {copiedHandle ? 'Tag copied' : `Copy ${PLATFORM_CONFIG.author.displayHandle}`}
@@ -969,7 +971,7 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
                       href={PLATFORM_CONFIG.author.instagramDm}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-[11px] font-semibold text-amber-300 inline-flex items-center gap-1.5"
+                      className="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-[11px] font-bold text-neutral-950 inline-flex items-center gap-1.5"
                     >
                       <Instagram className="w-3 h-3" />Follow or send a note
                     </a>
