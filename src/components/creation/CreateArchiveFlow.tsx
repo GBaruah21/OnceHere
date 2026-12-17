@@ -65,6 +65,7 @@ export const CreateArchiveFlow: React.FC<CreateArchiveFlowProps> = ({
   const [showPin, setShowPin] = useState(false);
   const [viewerPin, setViewerPin] = useState('');
   const [confirmViewerPin, setConfirmViewerPin] = useState('');
+  const [pinRejectedByServer, setPinRejectedByServer] = useState<string>('');
 
   // Generated Recovery Key
   const [recoveryKey, setRecoveryKey] = useState<string>(() => generateRecoveryKey());
@@ -166,7 +167,18 @@ export const CreateArchiveFlow: React.FC<CreateArchiveFlowProps> = ({
       onArchiveCreated(data.archive, data.workspaceSlug, data.ownerToken);
     } catch (err: any) {
       console.error('Failed to create workspace:', err);
-      setErrorMsg(err.message || 'Something went wrong while setting up the workspace.');
+      const message: string = err?.message || 'Something went wrong while setting up the workspace.';
+      // A PIN the server refuses goes back to step 4 with the fields cleared,
+      // and every other answer stays exactly as it was typed.
+      if (/pin/i.test(message) && contributionMode === 'pin-protected') {
+        setPin('');
+        setConfirmPin('');
+        setPinRejectedByServer(message);
+        setErrorMsg(null);
+        setStep(4);
+        return;
+      }
+      setErrorMsg(message);
     } finally {
       setIsSubmitting(false);
     }
@@ -729,7 +741,7 @@ export const CreateArchiveFlow: React.FC<CreateArchiveFlowProps> = ({
                       id: 'pin-protected',
                       label: 'Anyone with PIN',
                       badge: 'Recommended',
-                      desc: 'Classmates enter a 4 or 6-digit numeric PIN to contribute.'
+                      desc: 'Classmates enter a numeric PIN to contribute. 4 digits is allowed; 6 digits is much harder to guess.'
                     },
                     {
                       id: 'owner-only',
@@ -790,7 +802,7 @@ export const CreateArchiveFlow: React.FC<CreateArchiveFlowProps> = ({
                         <input
                           type={showPin ? 'text' : 'password'}
                           value={pin}
-                          onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                          onChange={(e) => { setPin(e.target.value.replace(/\D/g, '').slice(0, 6)); setPinRejectedByServer(''); }}
                           placeholder="e.g. 202626"
                           maxLength={6}
                           inputMode="numeric"
@@ -815,11 +827,19 @@ export const CreateArchiveFlow: React.FC<CreateArchiveFlowProps> = ({
                     </div>
 
                     {/* PIN Strength Feedback */}
+                    {pinRejectedByServer && (
+                      <p role="alert" className="text-[11px] font-semibold text-rose-400">
+                        {pinRejectedByServer} Everything else you entered is still here. Choose another PIN and continue.
+                      </p>
+                    )}
                     {pin.length > 0 && (
                       <div className="pt-1 space-y-1 text-xs">
-                        <p className={`text-[11px] ${pinEvaluation.isAllowed ? 'text-emerald-400' : 'text-amber-400'}`}>
+                        <p className={`text-[11px] font-semibold ${pinEvaluation.isAllowed ? 'text-emerald-400' : 'text-rose-400'}`}>
                           {pinEvaluation.message}
                         </p>
+                        {pinEvaluation.isAllowed && pin.length === 4 && (
+                          <p className="text-[11px] text-neutral-400">4 digits works, but it is much easier to guess. 6 digits is safer.</p>
+                        )}
                         {confirmPin.length > 0 && (
                           <p className={`text-[11px] font-semibold ${isPinMatching ? 'text-emerald-400' : 'text-rose-400'}`}>
                             {isPinMatching ? '✓ PIN matches' : '✗ PINs do not match'}
@@ -952,6 +972,7 @@ export const CreateArchiveFlow: React.FC<CreateArchiveFlowProps> = ({
 
             {step < 5 ? (
               <button
+                disabled={step === 4 && !canProceedStep4}
                 onClick={() => {
                   if (step === 2) {
                     if (!title.trim() || !organizationName.trim()) {
@@ -964,19 +985,23 @@ export const CreateArchiveFlow: React.FC<CreateArchiveFlowProps> = ({
                     }
                   }
                   if (step === 4 && contributionMode === 'pin-protected') {
-                    if (!pin.trim() || pin.trim().length < 4) {
-                      setErrorMsg('Please enter a 4-to-6 digit numeric PIN.');
+                    if (!pin.trim()) {
+                      setErrorMsg('Enter a 4 or 6 digit PIN for classmates to contribute.');
+                      return;
+                    }
+                    if (!evaluatePin(pin).isAllowed) {
+                      setErrorMsg(evaluatePin(pin).message);
                       return;
                     }
                     if (pin.trim() !== confirmPin.trim()) {
-                      setErrorMsg('The PINs do not match.');
+                      setErrorMsg('The two PINs do not match.');
                       return;
                     }
                   }
                   setErrorMsg(null);
                   setStep(step + 1);
                 }}
-                className="px-5 sm:px-6 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-neutral-950 shadow-md active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
+                className="px-5 sm:px-6 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-neutral-950 shadow-md active:scale-95 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100"
                 style={{
                   backgroundColor: activeTheme.palette.accent,
                   color: '#000000'

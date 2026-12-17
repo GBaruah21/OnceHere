@@ -9,6 +9,8 @@
  * change.
  */
 
+const CREATOR_HANDLE = '@_g.baruah_';
+
 export const PLATFORM_CONFIG = {
   name: 'OnceHere',
   tagline: 'Every chapter deserves a place to live.',
@@ -18,14 +20,17 @@ export const PLATFORM_CONFIG = {
     name: '@_g.baruah_',
     instagram: 'https://www.instagram.com/_g.baruah_/',
     email: 'mailto:workwithgitam@gmail.com',
-    displayHandle: '@_g.baruah_'
+    displayHandle: CREATOR_HANDLE
   },
   attribution: {
     prefix: 'Created with',
     builtByText: 'Built by',
     instagramText: 'Follow on Instagram',
     emailText: 'Email',
-    shareCredit: 'Created with OnceHere · @_g.baruah_',
+    shareCredit: `Created with OnceHere · ${CREATOR_HANDLE}`,
+    // One plain line, added wherever share text is generated, so a shared
+    // archive always carries the maker's handle and an open door to feedback.
+    shareFeedback: `Made by ${CREATOR_HANDLE} · feedback and kind words are welcome in my DMs.`,
     shareRequest: 'A tag or mention to the creator, @_g.baruah_, would be genuinely appreciated. I’d also love to hear about your experience—feedback is always welcome in DMs.'
   },
   urls: {

@@ -62,7 +62,7 @@ export const SocialShareModal: React.FC<SocialShareModalProps> = ({
   if (!isOpen) return null;
 
   const batchLabel = archive.batchLabel || `${archive.startYear}–${archive.endYear}`;
-  const shareText = `Explore "${archive.title}" (${batchLabel}) — Our memories, timeline, and stories on OnceHere!\n\n${PLATFORM_CONFIG.attribution.shareCredit}`;
+  const shareText = `Explore "${archive.title}" (${batchLabel}) — Our memories, timeline, and stories on OnceHere!\n\n${PLATFORM_CONFIG.attribution.shareCredit}\n${PLATFORM_CONFIG.attribution.shareFeedback}`;
 
   // Copy to clipboard with visual feedback & confetti
   const handleCopyLink = async () => {
@@ -95,7 +95,7 @@ export const SocialShareModal: React.FC<SocialShareModalProps> = ({
 
   // WhatsApp Status copy
   const handleCopyWhatsAppStatus = async () => {
-    const statusText = `🎓 ${archive.title} (${batchLabel})\n"${archive.subtitle || 'Every memory etched in stone.'}"\n\nExplore our batch memories & sign the wall:\n${shareUrl}\n\n${PLATFORM_CONFIG.attribution.shareCredit}`;
+    const statusText = `🎓 ${archive.title} (${batchLabel})\n"${archive.subtitle || 'Every memory etched in stone.'}"\n\nExplore our batch memories & sign the wall:\n${shareUrl}\n\n${PLATFORM_CONFIG.attribution.shareCredit}\n${PLATFORM_CONFIG.attribution.shareFeedback}`;
     try {
       await copyTextToClipboard(statusText);
       setCopiedStatus(true);
@@ -139,7 +139,7 @@ export const SocialShareModal: React.FC<SocialShareModalProps> = ({
       action: () => {
         recordArchiveShare(archive.id, 'whatsapp', 'opened');
         const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(
-          `✨ *${archive.title}* (${batchLabel})\n_${archive.subtitle || 'Every laughter, milestone, inside joke, and shared memory.'}_\n\n📸 Explore our timeline, photo vault & leave your note on the wall:\n👉 ${shareUrl}\n\n_${PLATFORM_CONFIG.attribution.shareCredit}_`
+          `✨ *${archive.title}* (${batchLabel})\n_${archive.subtitle || 'Every laughter, milestone, inside joke, and shared memory.'}_\n\n📸 Explore our timeline, photo vault & leave your note on the wall:\n👉 ${shareUrl}\n\n_${PLATFORM_CONFIG.attribution.shareCredit}_\n_${PLATFORM_CONFIG.attribution.shareFeedback}_`
         )}`;
         window.open(url, '_blank', 'noopener,noreferrer');
       }

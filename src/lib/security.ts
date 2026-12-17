@@ -44,7 +44,7 @@ export function evaluatePin(pin: string): PinStrength {
     return {
       score: 0,
       label: 'Weak',
-      message: 'This PIN is too common and easily guessed.',
+      message: 'This PIN is too easy to guess. Pick a less obvious one.',
       isAllowed: false
     };
   }

@@ -57,13 +57,13 @@ export const PreConfiguredShareBar: React.FC<PreConfiguredShareBarProps> = ({
   const cleanSubtitle = archive.subtitle || 'Every laughter, inside joke, and memory etched in stone.';
   
   // WhatsApp Chat prefilled text
-  const whatsappChatMessage = `✨ *${cleanTitle}* (${batchYearText})\n_${cleanSubtitle}_\n\n📸 Explore our batch timeline, photo vault & leave your note on the memory wall here:\n👉 ${shareUrl}\n\n_${PLATFORM_CONFIG.attribution.shareCredit}_`;
+  const whatsappChatMessage = `✨ *${cleanTitle}* (${batchYearText})\n_${cleanSubtitle}_\n\n📸 Explore our batch timeline, photo vault & leave your note on the memory wall here:\n👉 ${shareUrl}\n\n_${PLATFORM_CONFIG.attribution.shareCredit}_\n_${PLATFORM_CONFIG.attribution.shareFeedback}_`;
 
   // WhatsApp Status text
-  const whatsappStatusText = `🎓 ${cleanTitle} (${batchYearText})\n"${cleanSubtitle}"\n\nLink to explore our memories & sign the wall:\n${shareUrl}\n\n${PLATFORM_CONFIG.attribution.shareCredit}`;
+  const whatsappStatusText = `🎓 ${cleanTitle} (${batchYearText})\n"${cleanSubtitle}"\n\nLink to explore our memories & sign the wall:\n${shareUrl}\n\n${PLATFORM_CONFIG.attribution.shareCredit}\n${PLATFORM_CONFIG.attribution.shareFeedback}`;
 
   // Twitter / X text
-  const tweetText = `Preserving our golden memories from ${archive.organizationName} (${batchYearText}) ✨\n\n"${cleanSubtitle}"\n\nExplore the interactive archive & photo vault:\n${shareUrl}\n\n#ClassOf${archive.endYear} #AlumniArchive #OnceHere`;
+  const tweetText = `Preserving our golden memories from ${archive.organizationName} (${batchYearText}) ✨\n\n"${cleanSubtitle}"\n\nExplore the interactive archive & photo vault:\n${shareUrl}\n\n#ClassOf${archive.endYear} #AlumniArchive #OnceHere\n\n${PLATFORM_CONFIG.attribution.shareFeedback}`;
 
   // Copy Link Handler
   const handleCopyLink = async () => {
