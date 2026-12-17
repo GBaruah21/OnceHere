@@ -1012,7 +1012,7 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
         <div className="px-5 py-3 sm:px-6 bg-neutral-950/90 border-t border-white/10 flex items-center justify-between text-xs text-neutral-400 flex-shrink-0">
           <span className="flex items-start gap-1.5 pr-2 min-w-0">
             <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-            <span className="line-clamp-2 sm:line-clamp-none">In Stories, tap the sticker icon, choose Link, then paste the archive link. Friends open it in one tap.</span>
+            <span className="line-clamp-2 sm:line-clamp-none">In Stories, tap the sticker icon, choose Link, paste the link. Friends open it in one tap.</span>
           </span>
           <button
             type="button"
