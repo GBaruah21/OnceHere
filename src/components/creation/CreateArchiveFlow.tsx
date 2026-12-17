@@ -832,7 +832,7 @@ export const CreateArchiveFlow: React.FC<CreateArchiveFlowProps> = ({
                               setPin(suggestedPin);
                               setConfirmPin(suggestedPin);
                             }}
-                            className="px-2 py-0.5 rounded bg-white/5 hover:bg-amber-400/20 hover:text-amber-300 border border-white/10 text-neutral-400 font-mono text-[11px] transition-colors cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-amber-400/20 hover:text-amber-300 border border-white/10 text-neutral-300 font-mono text-[12px] transition-colors cursor-pointer"
                           >
                             {suggestedPin}
                           </button>
@@ -842,14 +842,14 @@ export const CreateArchiveFlow: React.FC<CreateArchiveFlowProps> = ({
 
                     {/* PIN Strength Feedback */}
                     {pin.length > 0 && (
-                      <div className="pt-1 flex items-center justify-between text-xs">
-                        <span className={`text-[11px] ${pinEvaluation.isAllowed ? 'text-emerald-400' : 'text-amber-400'}`}>
+                      <div className="pt-1 space-y-1 text-xs">
+                        <p className={`text-[11px] ${pinEvaluation.isAllowed ? 'text-emerald-400' : 'text-amber-400'}`}>
                           {pinEvaluation.message}
-                        </span>
+                        </p>
                         {confirmPin.length > 0 && (
-                          <span className={`text-[11px] font-semibold ${isPinMatching ? 'text-emerald-400' : 'text-rose-400'}`}>
+                          <p className={`text-[11px] font-semibold ${isPinMatching ? 'text-emerald-400' : 'text-rose-400'}`}>
                             {isPinMatching ? '✓ PIN matches' : '✗ PINs do not match'}
-                          </span>
+                          </p>
                         )}
                       </div>
                     )}
