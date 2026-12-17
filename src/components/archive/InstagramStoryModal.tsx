@@ -87,12 +87,11 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
   const uniquePhotos = Array.from(new Set(availablePhotos));
   const currentPhotoUrl = uniquePhotos[selectedPhotoIndex] || uniquePhotos[0];
 
-  // The caption a real person would post: him talking to his own batch, link on
-  // its own line, tags on a line of their own at the end.
-  const batchYears = (archive.batchLabel || `${archive.startYear}–${archive.endYear}`).replace(/^Batch\s+/i, '');
-  const storyCaption = `${archive.organizationName} - Batch ${batchYears}. Every photo, every inside joke, the whole farewell, all of it in one place. Take a look, and if you were there, add a memory.\n${shareUrl}`;
-  const postCaption = `Our whole batch, in one place. Two years of photos, inside jokes and one long farewell, all preserved. Have a look, and if you were there, add your own memory to the wall.\n${shareUrl}`;
-  const tagsLine = `#ClassOf${archive.endYear} #Batch${archive.endYear} #Farewell #SchoolMemories #Yearbook`;
+  // Short, lowercase, the way he would actually type it in the app.
+  const batchShortYear = String(archive.endYear).slice(-2);
+  const storyCaption = `batch of '${batchShortYear}, all in one place. every photo, every inside joke, the farewell. add your memory: ${shareUrl}`;
+  const postCaption = `our whole batch, in one place. add your memory to the wall: ${shareUrl}`;
+  const tagsLine = `#ClassOf${archive.endYear} #Batch${archive.endYear} #Farewell #SchoolMemories`;
   const defaultCaption = `${mode === 'story' ? storyCaption : postCaption}\n\n${tagsLine}`;
   const instagramCaption = captionDraft ?? defaultCaption;
 
@@ -1018,7 +1017,7 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
         <div className="px-5 py-3 sm:px-6 bg-neutral-950/90 border-t border-white/10 flex items-center justify-between text-xs text-neutral-400 flex-shrink-0">
           <span className="flex items-start gap-1.5 pr-2 min-w-0">
             <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-            <span className="line-clamp-2 sm:line-clamp-none">In Stories, tap the sticker icon, choose Link, paste the link. Friends open it in one tap.</span>
+            <span>Tip: In Instagram Stories, use the Link Sticker - tap the sticker icon, choose Link, paste the archive link. Friends open it in one tap.</span>
           </span>
           <button
             type="button"
