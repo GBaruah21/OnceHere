@@ -9,7 +9,8 @@
  * change.
  */
 
-const CREATOR_HANDLE = '@_g.baruah_';
+const CREATOR_USERNAME = '_g.baruah_';
+const CREATOR_HANDLE = `@${CREATOR_USERNAME}`;
 
 export const PLATFORM_CONFIG = {
   name: 'OnceHere',
@@ -19,6 +20,7 @@ export const PLATFORM_CONFIG = {
   author: {
     name: '@_g.baruah_',
     instagram: 'https://www.instagram.com/_g.baruah_/',
+    instagramDm: `https://ig.me/m/${CREATOR_USERNAME}`,
     email: 'mailto:workwithgitam@gmail.com',
     displayHandle: CREATOR_HANDLE
   },
@@ -28,9 +30,7 @@ export const PLATFORM_CONFIG = {
     instagramText: 'Follow on Instagram',
     emailText: 'Email',
     shareCredit: `Created with OnceHere · ${CREATOR_HANDLE}`,
-    // A small, quiet note from him to the people who visit and share, shown in
-    // the story studio under the caption. Never printed on the card image.
-    creatorNote: 'If you share this, tag me. I like seeing where it goes. And if you have feedback, a memory to add, or just something kind to say, my DMs are always open. I read every one.'
+    shareRequest: 'A tag or mention to the creator, @_g.baruah_, would be genuinely appreciated. I’d also love to hear about your experience—feedback is always welcome in DMs.'
   },
   urls: {
     baseDomain: typeof window !== 'undefined' ? window.location.host : 'localhost:3000',

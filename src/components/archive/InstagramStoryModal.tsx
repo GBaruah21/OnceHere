@@ -16,7 +16,8 @@ import {
   Link,
   Sliders,
   Palette,
-  PenLine
+  PenLine,
+  Instagram
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { Archive, MediaItem } from '../../types';
@@ -89,11 +90,6 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
   const defaultCaption = `✨ ${archive.title} (${batchYearText})\n\n"${cardCaption}"\n\n🔗 Open the full archive — timeline, photos and the memory wall:\n${shareUrl}\n\n#ClassOf${archive.endYear} #Yearbook #BatchOf${archive.endYear} #SchoolMemories #Farewell`;
   const instagramCaption = captionDraft ?? defaultCaption;
 
-  // A quiet word from him, in the panel where people copy the caption. Not on the card.
-  const creatorNote = PLATFORM_CONFIG.attribution.creatorNote;
-  const creatorNoteDmIndex = creatorNote.indexOf('my DMs');
-  const creatorNoteBefore = creatorNoteDmIndex >= 0 ? creatorNote.slice(0, creatorNoteDmIndex) : creatorNote;
-  const creatorNoteAfter = creatorNoteDmIndex >= 0 ? creatorNote.slice(creatorNoteDmIndex + 'my DMs'.length) : '';
 
   // The caption is the thing people copy, so show all of it rather than clipping a line.
   useEffect(() => {
@@ -951,20 +947,42 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
                     Reset to the suggested caption
                   </button>
                 )}
-                <p className="text-[11px] text-neutral-500 leading-relaxed">
-                  {creatorNoteBefore}
-                  {creatorNoteDmIndex >= 0 && (
+                <div className="rounded-2xl border border-pink-500/20 bg-gradient-to-r from-pink-500/10 via-purple-500/10 to-amber-500/10 p-3 space-y-2.5">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-pink-300">
+                    <Instagram className="w-3.5 h-3.5" />
+                    <span>A small creator note</span>
+                  </div>
+                  <p className="text-[11px] sm:text-xs text-neutral-300 leading-relaxed">
+                    {PLATFORM_CONFIG.attribution.shareRequest.split(PLATFORM_CONFIG.author.displayHandle)[0]}
                     <a
                       href={PLATFORM_CONFIG.author.instagram}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="underline decoration-neutral-600 underline-offset-2 hover:text-neutral-300"
+                      className="font-semibold text-amber-300 underline decoration-amber-300/50 underline-offset-2 transition-colors hover:text-amber-200"
                     >
-                      my DMs
+                      {PLATFORM_CONFIG.author.displayHandle}
                     </a>
-                  )}
-                  {creatorNoteAfter}
-                </p>
+                    {PLATFORM_CONFIG.attribution.shareRequest.split(PLATFORM_CONFIG.author.displayHandle)[1]}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={handleCopyHandle}
+                      className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-[11px] font-semibold text-white inline-flex items-center gap-1.5"
+                    >
+                      {copiedHandle ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                      {copiedHandle ? 'Tag copied' : `Copy ${PLATFORM_CONFIG.author.displayHandle}`}
+                    </button>
+                    <a
+                      href={PLATFORM_CONFIG.author.instagramDm}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3 py-1.5 rounded-lg bg-pink-500/15 hover:bg-pink-500/25 text-[11px] font-semibold text-pink-300 inline-flex items-center gap-1.5"
+                    >
+                      <Instagram className="w-3 h-3" />Follow or send a note
+                    </a>
+                  </div>
+                </div>
                 <p className="text-[10px] text-neutral-600 leading-relaxed">
                   Instagram controls the final editor. Add its Mention sticker to guarantee a tag notification.
                 </p>
