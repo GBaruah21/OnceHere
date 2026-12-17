@@ -42,6 +42,7 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
 }) => {
   const [mode, setMode] = useState<'story' | 'post'>(defaultMode);
   const [copiedCaption, setCopiedCaption] = useState(false);
+  const captionBoxRef = useRef<HTMLTextAreaElement | null>(null);
   const [copiedHandle, setCopiedHandle] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -87,6 +88,14 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
 
   const defaultCaption = `✨ ${archive.title} (${batchYearText})\n\n"${cardCaption}"\n\n🔗 Open the full archive — timeline, photos and the memory wall:\n${shareUrl}\n\n#ClassOf${archive.endYear} #Yearbook #BatchOf${archive.endYear} #SchoolMemories #Farewell`;
   const instagramCaption = captionDraft ?? defaultCaption;
+
+  // The caption is the thing people copy, so show all of it rather than clipping a line.
+  useEffect(() => {
+    const el = captionBoxRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }, [instagramCaption, mode]);
 
   // Draw card onto canvas with bulletproof layout & typography
   const renderCardCanvas = useCallback(() => {
@@ -950,10 +959,11 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
                 </div>
 
                 <textarea
+                  ref={captionBoxRef}
                   value={instagramCaption}
                   onChange={(event) => setCaptionDraft(event.target.value)}
-                  rows={11}
-                  className="w-full p-3 rounded-2xl bg-neutral-950 border border-white/10 text-xs font-mono text-neutral-300 leading-relaxed focus:outline-none focus:border-amber-400/40 resize-y"
+                  rows={6}
+                  className="w-full p-3 rounded-2xl bg-neutral-950 border border-white/10 text-xs font-mono text-neutral-300 leading-relaxed focus:outline-none focus:border-amber-400/40 resize-none overflow-hidden"
                 />
                 {captionDraft !== null && (
                   <button
