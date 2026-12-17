@@ -3281,8 +3281,8 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
 
       {/* 6. ADD MEMORY NOTE MODAL (High-Contrast Theme-Aware Board) */}
       {isAddingNote && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className={`w-full max-w-lg p-6 sm:p-8 rounded-3xl border shadow-2xl relative ${
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-2 sm:p-4 animate-in fade-in duration-200">
+          <div className={`w-full max-w-lg max-h-[92dvh] overflow-y-auto p-5 sm:p-8 rounded-3xl border shadow-2xl relative ${
             archive.themeId === 'paper-polaroids'
               ? 'bg-[#fefcf8] border-stone-300 text-stone-900'
               : 'bg-neutral-900/98 border-neutral-700 text-neutral-100'
@@ -3347,8 +3347,8 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
               {/* Note inspiration templates */}
               <div className="space-y-1">
                 <div className="text-[11px] font-mono opacity-70">✨ Need inspiration? Tap to use a template:</div>
-                <div className="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto p-1 custom-scrollbar">
-                  {NOTE_SUGGESTIONS.slice(0, 5).map((note, idx) => (
+                <div className="flex flex-col gap-1.5 p-1">
+                  {NOTE_SUGGESTIONS.slice(0, 3).map((note, idx) => (
                     <button
                       key={idx}
                       type="button"
@@ -3356,13 +3356,13 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                         setNewNoteText(note.text);
                         if (!newNoteRole) setNewNoteRole(note.role);
                       }}
-                      className={`text-[11px] px-2.5 py-1 rounded-lg border text-left transition-colors cursor-pointer line-clamp-1 ${
+                      className={`text-[11px] px-2.5 py-1.5 rounded-lg border text-left transition-colors cursor-pointer max-w-full whitespace-normal break-words ${
                         archive.themeId === 'paper-polaroids'
                           ? 'bg-stone-100 hover:bg-stone-200 border-stone-300 text-stone-800'
                           : 'bg-white/5 hover:bg-white/10 border-white/10 text-neutral-200'
                       }`}
                     >
-                      “{note.text.slice(0, 42)}...”
+                      “{note.text}”
                     </button>
                   ))}
                 </div>

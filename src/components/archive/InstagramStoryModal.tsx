@@ -5,7 +5,8 @@ import {
   Share2,
   Copy,
   Check,
-  Instagram,
+  RectangleVertical,
+  Send,
   Sparkles,
   Smartphone,
   Layers,
@@ -679,17 +680,17 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-5 py-4 sm:px-6 sm:py-5 border-b border-white/10 flex items-center justify-between bg-gradient-to-r from-pink-500/15 via-purple-500/10 to-amber-500/15 flex-shrink-0">
+        <div className="px-5 py-4 sm:px-6 sm:py-5 border-b border-white/10 flex items-center justify-between bg-gradient-to-r from-amber-500/15 via-amber-500/5 to-transparent flex-shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 flex items-center justify-center text-white shadow-lg shrink-0">
-              <Instagram className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-2xl bg-amber-400 flex items-center justify-center text-neutral-950 shadow-lg shrink-0">
+              <RectangleVertical className="w-5 h-5" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-pink-400 font-mono">
-                  Instagram Share Studio
+                <span className="text-xs font-bold uppercase tracking-wider text-amber-400 font-mono">
+                  Share Studio
                 </span>
-                <span className="hidden sm:inline-block text-[10px] px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-300 font-mono">
+                <span className="hidden sm:inline-block text-[10px] px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 font-mono">
                   9:16 & 1:1 HD Exporter
                 </span>
               </div>
@@ -721,7 +722,7 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
                   onClick={() => setMode('story')}
                   className={`flex-1 py-2 px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                     mode === 'story'
-                      ? 'bg-gradient-to-r from-pink-500 to-amber-500 text-white shadow-md font-bold'
+                      ? 'bg-amber-400 text-neutral-950 shadow-md font-bold'
                       : 'text-neutral-400 hover:text-white'
                   }`}
                 >
@@ -734,7 +735,7 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
                   onClick={() => setMode('post')}
                   className={`flex-1 py-2 px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                     mode === 'post'
-                      ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-md font-bold'
+                      ? 'bg-amber-400 text-neutral-950 shadow-md font-bold'
                       : 'text-neutral-400 hover:text-white'
                   }`}
                 >
@@ -777,10 +778,10 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
                     type="button"
                     onClick={handleDirectWebShare}
                     disabled={isGenerating}
-                    className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-400 hover:to-purple-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
+                    className="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer"
                   >
-                    <Instagram className="w-4 h-4" />
-                    <span>Share to IG</span>
+                    <Send className="w-4 h-4" />
+                    <span>Share</span>
                   </button>
                 ) : (
                   <button
@@ -803,7 +804,7 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-neutral-300 uppercase tracking-wider flex items-center gap-1.5">
-                    <Palette className="w-3.5 h-3.5 text-pink-400" />
+                    <Palette className="w-3.5 h-3.5 text-amber-400" />
                     <span>1. Visual Theme</span>
                   </label>
                   <span className="text-[11px] text-neutral-400 font-mono">
@@ -923,16 +924,16 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
 
               {/* 3. Pre-Formatted Instagram Caption & Bio */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-neutral-300 uppercase tracking-wider flex items-center gap-1.5">
-                    <FileText className="w-3.5 h-3.5 text-purple-400" />
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+                  <label className="text-xs font-bold text-neutral-300 uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap">
+                    <FileText className="w-3.5 h-3.5 text-amber-400" />
                     <span>3. Ready-To-Paste Caption</span>
                   </label>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={handleCopyLink}
-                      className="text-xs font-semibold text-neutral-400 hover:text-white flex items-center gap-1 cursor-pointer"
+                      className="text-xs font-semibold text-neutral-400 hover:text-white flex items-center gap-1 cursor-pointer whitespace-nowrap"
                     >
                       {copiedLink ? <Check className="w-3 h-3 text-emerald-400" /> : <Link className="w-3 h-3" />}
                       <span>{copiedLink ? 'Link Copied!' : 'Copy Link'}</span>
@@ -940,7 +941,7 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
                     <button
                       type="button"
                       onClick={handleCopyCaption}
-                      className="text-xs font-semibold text-pink-400 hover:text-pink-300 flex items-center gap-1 cursor-pointer font-mono"
+                      className="text-xs font-semibold text-amber-400 hover:text-amber-300 flex items-center gap-1 cursor-pointer font-mono whitespace-nowrap"
                     >
                       {copiedCaption ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                       <span>{copiedCaption ? 'Copied Caption!' : 'Copy Caption'}</span>
@@ -952,7 +953,7 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
                   value={instagramCaption}
                   onChange={(event) => setCaptionDraft(event.target.value)}
                   rows={6}
-                  className="w-full p-3 rounded-2xl bg-neutral-950 border border-white/10 text-xs font-mono text-neutral-300 leading-relaxed focus:outline-none focus:border-pink-400/40 resize-y"
+                  className="w-full p-3 rounded-2xl bg-neutral-950 border border-white/10 text-xs font-mono text-neutral-300 leading-relaxed focus:outline-none focus:border-amber-400/40 resize-y"
                 />
                 {captionDraft !== null && (
                   <button
@@ -975,16 +976,16 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
                     type="button"
                     onClick={handleDownloadCard}
                     disabled={isGenerating}
-                    className="py-3 px-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
+                    className="py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-neutral-950 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
                   >
-                    <Download className="w-4 h-4 text-amber-400" />
+                    <Download className="w-4 h-4 text-neutral-950" />
                     <span>Download {mode === 'story' ? 'Story (9:16)' : 'Post (1:1)'}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={handleCopyCaption}
-                    className="py-3 px-4 rounded-xl bg-pink-500/15 hover:bg-pink-500/25 border border-pink-500/30 text-pink-300 font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
+                    className="py-3 px-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
                   >
                     {copiedCaption ? <Check className="w-4 h-4 text-emerald-400" /> : <FileText className="w-4 h-4" />}
                     <span>{copiedCaption ? 'Caption Copied!' : 'Copy Caption & Tags'}</span>
@@ -999,9 +1000,9 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
 
         {/* Footer tip */}
         <div className="px-5 py-3 sm:px-6 bg-neutral-950/90 border-t border-white/10 flex items-center justify-between text-xs text-neutral-400 flex-shrink-0">
-          <span className="flex items-center gap-1.5 truncate pr-2">
+          <span className="flex items-start gap-1.5 pr-2 min-w-0">
             <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-            <span className="truncate">Tip: In Instagram Stories, add this archive link using the "Link Sticker" for 1-tap friend visits!</span>
+            <span className="line-clamp-2 sm:line-clamp-none">Tip: in a story, add this archive link with the Link Sticker so friends reach it in one tap.</span>
           </span>
           <button
             type="button"
