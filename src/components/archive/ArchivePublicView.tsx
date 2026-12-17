@@ -231,7 +231,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
       ref={heroRef}
       id="section-hero"
       style={{ opacity: heroOpacity }}
-      className="pt-10 sm:pt-28 pb-12 sm:pb-16 px-4 sm:px-8 max-w-5xl mx-auto text-center space-y-6 sm:space-y-8 relative"
+      className="pt-10 sm:pt-28 pb-12 sm:pb-16 px-4 sm:px-8 max-w-5xl mx-auto text-center space-y-6 sm:space-y-8 relative scroll-mt-[152px] sm:scroll-mt-24"
     >
       {/* Ambient Parallax Glow Orbs & Lighting */}
       <motion.div
@@ -431,7 +431,10 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
 
       // Standalone archive: scroll the window explicitly rather than relying on
       // scrollIntoView(), which can choose the wrong ancestor around sticky UI.
-      const top = window.scrollY + elementBounds.top - 112;
+      // Below 768px the nav and the section tab strip are both pinned, so the
+      // heading needs more room than it does on the wide layout.
+      const offset = window.innerWidth < 768 ? 184 : 112;
+      const top = window.scrollY + elementBounds.top - offset;
       window.scrollTo({ top: Math.max(0, top), behavior });
     };
 
@@ -1513,7 +1516,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
   return (
     <div
       ref={viewRootRef}
-      className={`min-h-[100dvh] w-full transition-colors duration-500 ${themeBg} ${activeFontPreset.bodyClass} relative selection:bg-amber-400 selection:text-neutral-950 overflow-x-hidden ${readOnly ? '[&_form]:hidden' : ''}`}
+      className={`min-h-[100dvh] w-full transition-colors duration-500 ${themeBg} ${activeFontPreset.bodyClass} relative selection:bg-amber-400 selection:text-neutral-950 overflow-x-clip ${readOnly ? '[&_form]:hidden' : ''}`}
       style={{ fontFamily: activeFontPreset.bodyFamily }}
     >
       
@@ -1814,7 +1817,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
       </nav>
 
       {/* Mobile/Tablet Sub-Navigation Sticky Bar */}
-      <div className={`md:hidden sticky top-[65px] z-30 px-3 py-2 backdrop-blur-md border-b overflow-x-auto no-scrollbar flex items-center gap-2 justify-start shadow-md ${
+      <div data-sticky-strip className={`md:hidden sticky top-[73px] z-30 px-3 py-2 backdrop-blur-md border-b overflow-x-auto no-scrollbar flex items-center gap-2 justify-start shadow-md ${
         archive.themeId === 'paper-polaroids'
           ? 'bg-[#faf6ee]/95 border-stone-300 text-stone-900'
           : 'bg-neutral-950/85 border-white/10 text-neutral-100'
@@ -1898,7 +1901,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true, amount: 0.01 }}
-                className="px-4 sm:px-8 max-w-6xl mx-auto space-y-8"
+                className="px-4 sm:px-8 max-w-6xl mx-auto space-y-8 scroll-mt-[152px] sm:scroll-mt-24"
               >
                 <div className="text-center space-y-2">
                   <span className="text-xs font-mono uppercase tracking-widest opacity-60">Directory</span>
@@ -2071,7 +2074,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true, amount: 0.08, margin: '0px 0px -40px 0px' }}
-                className="px-4 sm:px-8 max-w-6xl mx-auto space-y-8"
+                className="px-4 sm:px-8 max-w-6xl mx-auto space-y-8 scroll-mt-[152px] sm:scroll-mt-24"
               >
                 <div className="text-center space-y-2">
                   <span className="text-xs font-mono uppercase tracking-widest opacity-60">Archive Gallery</span>
@@ -2353,7 +2356,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true, amount: 0.08, margin: '0px 0px -40px 0px' }}
-                className="px-4 sm:px-8 max-w-6xl mx-auto space-y-8"
+                className="px-4 sm:px-8 max-w-6xl mx-auto space-y-8 scroll-mt-[152px] sm:scroll-mt-24"
               >
                 <div className="text-center space-y-2">
                   <span className="text-xs font-mono uppercase tracking-widest opacity-60">Community Board</span>
@@ -2650,7 +2653,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true, amount: 0.08, margin: '0px 0px -40px 0px' }}
-                className="px-4 sm:px-8 max-w-4xl mx-auto text-center space-y-8 pt-8"
+                className="px-4 sm:px-8 max-w-4xl mx-auto text-center space-y-8 pt-8 scroll-mt-[152px] sm:scroll-mt-24"
               >
                 <div className="w-16 h-1 bg-current opacity-20 mx-auto rounded-full" />
                 

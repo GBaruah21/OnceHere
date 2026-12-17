@@ -776,7 +776,7 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
               </div>
 
               {/* Mobile Quick Action Buttons right below preview */}
-              <div className="grid grid-cols-2 gap-2 w-full max-w-sm">
+              <div className="hidden lg:grid grid-cols-2 gap-2 w-full max-w-sm">
                 <button
                   type="button"
                   onClick={handleDownloadCard}
@@ -1011,6 +1011,27 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
             </div>
 
           </div>
+        </div>
+
+        {/* Pinned actions on phones: the download must never sit under the tip bar */}
+        <div className="lg:hidden px-4 pt-3 pb-1 bg-neutral-900 border-t border-white/10 flex items-center gap-2 flex-shrink-0">
+          <button
+            type="button"
+            onClick={handleDownloadCard}
+            disabled={isGenerating}
+            className="flex-1 py-3 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-neutral-950 font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer disabled:opacity-70"
+          >
+            <Download className="w-4 h-4" />
+            <span>Save {mode === 'story' ? 'Story' : 'Post'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleCopyCaption}
+            className="flex-1 py-3 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+          >
+            {copiedCaption ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+            <span>{copiedCaption ? 'Copied!' : 'Copy Caption'}</span>
+          </button>
         </div>
 
         {/* Footer tip */}
