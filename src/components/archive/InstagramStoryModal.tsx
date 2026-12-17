@@ -915,7 +915,7 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
                 <textarea
                   value={cardCaption}
                   onChange={(event) => setCardCaption(event.target.value.slice(0, 140))}
-                  rows={2}
+                  rows={4}
                   placeholder="One line that belongs to your batch..."
                   className="w-full px-3 py-2 rounded-xl bg-neutral-950 border border-white/10 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-amber-400/50 resize-none"
                 />
@@ -952,7 +952,7 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
                 <textarea
                   value={instagramCaption}
                   onChange={(event) => setCaptionDraft(event.target.value)}
-                  rows={6}
+                  rows={11}
                   className="w-full p-3 rounded-2xl bg-neutral-950 border border-white/10 text-xs font-mono text-neutral-300 leading-relaxed focus:outline-none focus:border-amber-400/40 resize-y"
                 />
                 {captionDraft !== null && (
