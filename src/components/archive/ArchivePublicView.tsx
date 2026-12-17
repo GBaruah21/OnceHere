@@ -50,6 +50,7 @@ import {
   QrCode,
   ArrowUp,
   Instagram,
+  RectangleVertical,
   ArrowUpDown,
   Clock,
   Flame,
@@ -348,14 +349,20 @@ const HeroSection: React.FC<HeroSectionProps> = ({
           onClick={() => onOpenInstagramModal('story')}
           data-cursor="hover"
           data-cursor-text="STORY"
-          className={`px-4 py-3 rounded-2xl text-xs sm:text-sm font-bold active:scale-95 transition-all flex items-center gap-2 cursor-pointer shadow-sm ${
+          title="Make a 9:16 story card of this archive"
+          className={`px-4 py-3 rounded-2xl text-xs sm:text-sm font-bold active:scale-95 transition-all flex items-center gap-2 cursor-pointer shadow-sm border ${
             isLight
-              ? 'bg-pink-100 hover:bg-pink-200 border border-pink-300 text-pink-950'
-              : 'bg-gradient-to-r from-pink-500/20 to-purple-500/20 hover:from-pink-500/30 hover:to-purple-500/30 border border-pink-500/40 text-pink-200'
+              ? 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-900'
+              : 'hover:brightness-125'
           }`}
+          style={isLight ? undefined : {
+            borderColor: `${theme.palette.accent}66`,
+            color: theme.palette.accent,
+            backgroundColor: `${theme.palette.accent}14`
+          }}
         >
-          <Instagram className="w-4 h-4" />
-          <span>Instagram Story</span>
+          <RectangleVertical className="w-4 h-4" style={isLight ? undefined : { color: theme.palette.accent }} />
+          <span>Story</span>
         </motion.button>
 
         <motion.button
@@ -1557,7 +1564,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
 
       {/* 0. DEMO ARCHIVE PERSISTENT TOP BAR WITH BACK BUTTON (Standalone visitor mode only) */}
       {!isPreviewMode && (
-        <div className="bg-neutral-950/95 border-b border-amber-400/30 px-3 sm:px-6 py-2.5 flex items-center justify-between text-xs backdrop-blur-lg z-50 sticky top-0 sm:relative shadow-md">
+        <div className="hidden sm:flex bg-neutral-950/95 border-b border-amber-400/30 px-3 sm:px-6 py-2.5 items-center justify-between text-xs backdrop-blur-lg z-50 sticky top-0 sm:relative shadow-md">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               onClick={() => {
@@ -1636,11 +1643,12 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
             }}
             data-cursor="hover"
             data-cursor-text="TOP"
-            className={`font-bold text-sm sm:text-base lg:text-lg tracking-tight hover:opacity-80 transition-opacity truncate max-w-[130px] sm:max-w-[220px] md:max-w-[300px] ${activeFontPreset.headingClass} ${
+            className={`font-bold text-sm sm:text-base lg:text-lg tracking-tight hover:opacity-80 transition-opacity truncate max-w-[190px] sm:max-w-[220px] md:max-w-[300px] ${activeFontPreset.headingClass} ${
               archive.themeId === 'paper-polaroids' ? 'text-stone-950' : ''
             }`}
           >
-            {archive.title}
+            <span className="sm:hidden">{archive.title.replace(/^the\s+/i, '')}</span>
+            <span className="hidden sm:inline">{archive.title}</span>
           </a>
           <span
             className={`hidden sm:inline-block text-[11px] px-2.5 py-0.5 rounded-full font-mono font-bold tracking-wider shrink-0 ${
@@ -1783,7 +1791,6 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
             >
               <Sparkles className={`w-3.5 h-3.5 ${archive.themeId === 'paper-polaroids' ? 'text-amber-300' : 'text-neutral-950'}`} />
               <span className="hidden sm:inline">Create Yours</span>
-              <span className="sm:hidden">Create</span>
             </motion.button>
           )}
 
