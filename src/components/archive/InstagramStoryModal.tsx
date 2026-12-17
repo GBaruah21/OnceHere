@@ -93,9 +93,14 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
   useEffect(() => {
     const el = captionBoxRef.current;
     if (!el) return;
-    el.style.height = 'auto';
-    el.style.height = `${el.scrollHeight}px`;
-  }, [instagramCaption, mode]);
+    const fit = () => {
+      el.style.height = 'auto';
+      el.style.height = `${el.scrollHeight + 2}px`;
+    };
+    fit();
+    const raf = requestAnimationFrame(fit);
+    return () => cancelAnimationFrame(raf);
+  }, [instagramCaption, mode, isOpen]);
 
   // Draw card onto canvas with bulletproof layout & typography
   const renderCardCanvas = useCallback(() => {
