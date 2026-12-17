@@ -230,7 +230,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
       ref={heroRef}
       id="section-hero"
       style={{ opacity: heroOpacity }}
-      className="pt-20 sm:pt-28 pb-16 px-4 sm:px-8 max-w-5xl mx-auto text-center space-y-8 relative"
+      className="pt-10 sm:pt-28 pb-12 sm:pb-16 px-4 sm:px-8 max-w-5xl mx-auto text-center space-y-6 sm:space-y-8 relative"
     >
       {/* Ambient Parallax Glow Orbs & Lighting */}
       <motion.div
