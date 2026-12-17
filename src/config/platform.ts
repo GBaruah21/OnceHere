@@ -28,10 +28,9 @@ export const PLATFORM_CONFIG = {
     instagramText: 'Follow on Instagram',
     emailText: 'Email',
     shareCredit: `Created with OnceHere · ${CREATOR_HANDLE}`,
-    // One plain line, added wherever share text is generated, so a shared
-    // archive always carries the maker's handle and an open door to feedback.
-    shareFeedback: `Made by ${CREATOR_HANDLE} · feedback and kind words are welcome in my DMs.`,
-    shareRequest: 'A tag or mention to the creator, @_g.baruah_, would be genuinely appreciated. I’d also love to hear about your experience—feedback is always welcome in DMs.'
+    // A small, quiet note from him to the people who visit and share, shown in
+    // the story studio under the caption. Never printed on the card image.
+    creatorNote: 'If you share this, tag me. I like seeing where it goes. And if you have feedback, a memory to add, or just something kind to say, my DMs are always open. I read every one.'
   },
   urls: {
     baseDomain: typeof window !== 'undefined' ? window.location.host : 'localhost:3000',

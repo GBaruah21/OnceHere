@@ -86,8 +86,14 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
   const uniquePhotos = Array.from(new Set(availablePhotos));
   const currentPhotoUrl = uniquePhotos[selectedPhotoIndex] || uniquePhotos[0];
 
-  const defaultCaption = `✨ ${archive.title} (${batchYearText})\n\n"${cardCaption}"\n\n🔗 Open the full archive — timeline, photos and the memory wall:\n${shareUrl}\n\n#ClassOf${archive.endYear} #Yearbook #BatchOf${archive.endYear} #SchoolMemories #Farewell\n\n${PLATFORM_CONFIG.attribution.shareCredit}\n${PLATFORM_CONFIG.attribution.shareFeedback}`;
+  const defaultCaption = `✨ ${archive.title} (${batchYearText})\n\n"${cardCaption}"\n\n🔗 Open the full archive — timeline, photos and the memory wall:\n${shareUrl}\n\n#ClassOf${archive.endYear} #Yearbook #BatchOf${archive.endYear} #SchoolMemories #Farewell`;
   const instagramCaption = captionDraft ?? defaultCaption;
+
+  // A quiet word from him, in the panel where people copy the caption. Not on the card.
+  const creatorNote = PLATFORM_CONFIG.attribution.creatorNote;
+  const creatorNoteDmIndex = creatorNote.indexOf('my DMs');
+  const creatorNoteBefore = creatorNoteDmIndex >= 0 ? creatorNote.slice(0, creatorNoteDmIndex) : creatorNote;
+  const creatorNoteAfter = creatorNoteDmIndex >= 0 ? creatorNote.slice(creatorNoteDmIndex + 'my DMs'.length) : '';
 
   // The caption is the thing people copy, so show all of it rather than clipping a line.
   useEffect(() => {
@@ -945,6 +951,20 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
                     Reset to the suggested caption
                   </button>
                 )}
+                <p className="text-[11px] text-neutral-500 leading-relaxed">
+                  {creatorNoteBefore}
+                  {creatorNoteDmIndex >= 0 && (
+                    <a
+                      href={PLATFORM_CONFIG.author.instagram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline decoration-neutral-600 underline-offset-2 hover:text-neutral-300"
+                    >
+                      my DMs
+                    </a>
+                  )}
+                  {creatorNoteAfter}
+                </p>
                 <p className="text-[10px] text-neutral-600 leading-relaxed">
                   Instagram controls the final editor. Add its Mention sticker to guarantee a tag notification.
                 </p>

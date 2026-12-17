@@ -130,10 +130,6 @@ export const AttributionFooter: React.FC<AttributionFooterProps> = ({ themeId, c
                   {contact.displayHandle}
                 </a>
               </span>
-              <span className="opacity-40 select-none">·</span>
-              <span className="text-[11px] opacity-80">
-                Feedback and kind words are welcome in his DMs
-              </span>
             </div>
 
             <div className={`flex flex-wrap items-center justify-center sm:justify-end gap-x-3.5 gap-y-1.5 ${textMutedClass}`}>
