@@ -87,11 +87,22 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
   const uniquePhotos = Array.from(new Set(availablePhotos));
   const currentPhotoUrl = uniquePhotos[selectedPhotoIndex] || uniquePhotos[0];
 
-  // Short, lowercase, the way he would actually type it in the app.
-  const batchShortYear = String(archive.endYear).slice(-2);
-  const storyCaption = `batch of '${batchShortYear}, all in one place. every photo, every inside joke, the farewell. add your memory: ${shareUrl}`;
-  const postCaption = `our whole batch, in one place. add your memory to the wall: ${shareUrl}`;
-  const tagsLine = `#ClassOf${archive.endYear} #Batch${archive.endYear} #Farewell #SchoolMemories`;
+  // The caption a student would write on their own batch post.
+  const rawBatchName = (archive.title || archive.organizationName || '')
+    .replace(/\b(19|20)\d{2}\b/g, ' ')
+    .replace(/\b(class|batch)\s+of\b/gi, ' ')
+    .replace(/[—–-]+\s*$/, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  // A title stored in all caps would shout inside a sentence, so soften it.
+  const softened = /[a-z]/.test(rawBatchName) || !rawBatchName
+    ? rawBatchName
+    : rawBatchName.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
+  const batchName = softened || archive.organizationName;
+  const batchTag = batchName.replace(/[^A-Za-z0-9]/g, '');
+  const storyCaption = `Two years, one batch, and somehow it's already over. Our whole class in one place. Go add your memory. 🎓\n${shareUrl}`;
+  const postCaption = `Some chapters don't get a proper goodbye, so we made one. Two years of ${batchName}, every photo, every inside joke, every last-bench moment, all in one place. Go add your memory before it becomes just a memory. 🎓\n${shareUrl}`;
+  const tagsLine = `#${batchTag} #ClassOf${archive.endYear} #Batch${archive.endYear} #SchoolMemories #Farewell`;
   const defaultCaption = `${mode === 'story' ? storyCaption : postCaption}\n\n${tagsLine}`;
   const instagramCaption = captionDraft ?? defaultCaption;
 
