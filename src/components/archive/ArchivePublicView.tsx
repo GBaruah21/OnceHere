@@ -86,8 +86,20 @@ const COLLECTION_PAGE_SIZE = 12;
 // A video tile shows its poster frame. When no poster exists yet (or the
 // derived one is missing) it falls back to the play card, which looks
 // intentional rather than broken.
-const VideoTilePoster: React.FC<{ poster?: string; alt: string; hiSrc?: string }> = ({ poster, alt, hiSrc }) => {
+const VideoTilePoster: React.FC<{ poster?: string; alt: string; hiSrc?: string; videoSrc?: string }> = ({ poster, alt, hiSrc, videoSrc }) => {
   const [failed, setFailed] = React.useState(false);
+  if ((!poster || failed) && videoSrc) {
+    return (
+      <div className="relative w-full h-full">
+        <VideoFrameThumb src={videoSrc} label={alt} />
+        <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/55 ring-1 ring-white/45 shadow-lg backdrop-blur-[2px]">
+            <Play className="h-5 w-5 translate-x-[1px] fill-current text-white" aria-hidden="true" />
+          </span>
+        </span>
+      </div>
+    );
+  }
   if (!poster || failed) {
     return (
       <div className="w-full h-full flex items-center justify-center bg-neutral-900">
@@ -114,6 +126,31 @@ const VideoTilePoster: React.FC<{ poster?: string; alt: string; hiSrc?: string }
       </span>
       <span className="sr-only">Video</span>
     </div>
+  );
+};
+
+/**
+ * A wall video with no stored poster still shows what it is. The browser paints
+ * the frame at #t=0.1 while only fetching metadata; if that fails the tile falls
+ * back to the plain play card rather than a black box.
+ */
+const VideoFrameThumb: React.FC<{ src: string; label: string }> = ({ src, label }) => {
+  const [failed, setFailed] = React.useState(false);
+  if (failed) {
+    return <span className="block w-full h-full bg-black" aria-hidden="true" />;
+  }
+  return (
+    <video
+      src={`${src}${src.includes('#') ? '' : '#t=0.1'}`}
+      preload="metadata"
+      muted
+      playsInline
+      aria-hidden="true"
+      tabIndex={-1}
+      onError={() => setFailed(true)}
+      className="w-full h-full object-cover bg-black pointer-events-none"
+      title={label}
+    />
   );
 };
 
@@ -871,6 +908,9 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
   }, []);
   const [newNoteRole, setNewNoteRole] = useState('');
   const [newNoteImageUrl, setNewNoteImageUrl] = useState('');
+  // The uploader captures a frame for videos; the wall needs it too, or the
+  // card has nothing to show until someone presses play.
+  const [newNotePreview, setNewNotePreview] = useState<{ previewUrl?: string; previewStorageKey?: string }>({});
   const [isUploadingNoteImage, setIsUploadingNoteImage] = useState(false);
   const [isPostingWallNote, setIsPostingWallNote] = useState(false);
   const [newNoteError, setNewNoteError] = useState<string | null>(null);
@@ -1281,7 +1321,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
       const res = await fetch(`/api/archives/${targetIdentifier}/wall`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ authorName: author, authorRole: role, text, cardStyle: 'polaroid', imageUrl })
+        body: JSON.stringify({ authorName: author, authorRole: role, text, cardStyle: 'polaroid', imageUrl, ...(imageUrl ? newNotePreview : {}) })
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success || !data.post) {
@@ -2256,7 +2296,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                         const tileImage = tileThumb || tileLarge || (item.type === 'image' ? item.url : undefined);
                         const tileAlt = publicMediaCaption(item.caption) || (item.type === 'video' ? 'Video preview' : 'Memory snapshot');
                         if (item.type === 'video') {
-                          return <VideoTilePoster poster={tileImage} alt={tileAlt} />;
+                          return <VideoTilePoster poster={tileImage} alt={tileAlt} videoSrc={item.url} />;
                         }
                         if (tileImage) {
                           return (
@@ -2476,7 +2516,9 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                                     >
                                       {post.previewUrl ? (
                                         <img src={post.previewUrl} alt="" className="w-full h-full object-cover" />
-                                      ) : null}
+                                      ) : (
+                                        <VideoFrameThumb src={post.imageUrl} label={`Video note from ${post.authorName}`} />
+                                      )}
                                       <span className="absolute inset-0 flex items-center justify-center bg-black/25">
                                         <span className="w-12 h-12 rounded-full bg-amber-400 text-neutral-950 flex items-center justify-center shadow-lg">
                                           <Play className="w-5 h-5 fill-current" />
@@ -3419,7 +3461,7 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                 ) : (
                   <MediaUploader
                     value={newNoteImageUrl}
-                    onChange={(url, type) => {
+                    onChange={(url, type, meta) => {
                       if (type === 'video' && wallVideoCount >= MEMORY_NOTE_VIDEO_LIMIT) {
                         setNewNoteError(`This Memory Wall already has ${MEMORY_NOTE_VIDEO_LIMIT} videos. You can still post a note with a photo or text only.`);
                         return;
@@ -3429,9 +3471,10 @@ export const ArchivePublicView: React.FC<ArchivePublicViewProps> = ({
                         return;
                       }
                       setNewNoteImageUrl(url);
+                      setNewNotePreview({ previewUrl: meta?.previewUrl, previewStorageKey: meta?.previewStorageKey });
                       setNewNoteError(null);
                     }}
-                    onClear={() => setNewNoteImageUrl('')}
+                    onClear={() => { setNewNoteImageUrl(''); setNewNotePreview({}); }}
                     acceptMode="image-video"
                     label="Memory Note photo or video"
                     placeholder="Paste a direct photo or video URL, or choose a file"
