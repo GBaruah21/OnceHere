@@ -87,7 +87,13 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
   const uniquePhotos = Array.from(new Set(availablePhotos));
   const currentPhotoUrl = uniquePhotos[selectedPhotoIndex] || uniquePhotos[0];
 
-  const defaultCaption = `✨ ${archive.title} (${batchYearText})\n\n"${cardCaption}"\n\n🔗 Open the full archive — timeline, photos and the memory wall:\n${shareUrl}\n\n#ClassOf${archive.endYear} #Yearbook #BatchOf${archive.endYear} #SchoolMemories #Farewell`;
+  // The caption a real person would post: him talking to his own batch, link on
+  // its own line, tags on a line of their own at the end.
+  const batchYears = (archive.batchLabel || `${archive.startYear}–${archive.endYear}`).replace(/^Batch\s+/i, '');
+  const storyCaption = `${archive.organizationName} - Batch ${batchYears}. Every photo, every inside joke, the whole farewell, all of it in one place. Take a look, and if you were there, add a memory.\n${shareUrl}`;
+  const postCaption = `Our whole batch, in one place. Two years of photos, inside jokes and one long farewell, all preserved. Have a look, and if you were there, add your own memory to the wall.\n${shareUrl}`;
+  const tagsLine = `#ClassOf${archive.endYear} #Batch${archive.endYear} #Farewell #SchoolMemories #Yearbook`;
+  const defaultCaption = `${mode === 'story' ? storyCaption : postCaption}\n\n${tagsLine}`;
   const instagramCaption = captionDraft ?? defaultCaption;
 
 
@@ -958,11 +964,11 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
                     </a>
                     {PLATFORM_CONFIG.attribution.shareRequest.split(PLATFORM_CONFIG.author.displayHandle)[1]}
                   </p>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={handleCopyHandle}
-                      className="px-3 py-1.5 rounded-lg bg-neutral-950/50 border border-amber-400/30 hover:bg-neutral-950/70 text-[11px] font-semibold text-amber-100 inline-flex items-center gap-1.5 cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-neutral-950/50 border border-amber-400/30 hover:bg-neutral-950/70 text-[10px] sm:text-[11px] font-semibold text-amber-100 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                     >
                       {copiedHandle ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
                       {copiedHandle ? 'Tag copied' : `Copy ${PLATFORM_CONFIG.author.displayHandle}`}
@@ -971,7 +977,7 @@ export const InstagramStoryModal: React.FC<InstagramStoryModalProps> = ({
                       href={PLATFORM_CONFIG.author.instagramDm}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-[11px] font-bold text-neutral-950 inline-flex items-center gap-1.5"
+                      className="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-[10px] sm:text-[11px] font-bold text-neutral-950 inline-flex items-center gap-1.5 whitespace-nowrap"
                     >
                       <Instagram className="w-3 h-3" />Follow or send a note
                     </a>
